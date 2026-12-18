@@ -1186,11 +1186,11 @@
             <h2 style="color: #333; margin-bottom: 12px;">⚙️ Beállítások és információk megnyitása</h2>
             <p style="color: #666; margin-bottom: 22px;">Biztosan be szeretnél lépni a Beállítások és információk menübe?</p>
             <div class="modal-buttons">
-                <button class="modal-btn" style="background: #4f46e5; color: white;" onclick="confirmSettingsOpen()">
-                    Igen, belépek
-                </button>
                 <button class="modal-btn modal-btn-close" onclick="cancelSettingsOpen()">
                     Mégse
+                </button>
+                <button class="modal-btn" style="background: #4f46e5; color: white;" onclick="confirmSettingsOpen()">
+                    Igen, belépek
                 </button>
             </div>
         </div>
@@ -1269,17 +1269,33 @@
         </div>
     </div>
 
+    <!-- Generic card action confirmation modal -->
+    <div id="actionConfirmModal" class="modal" style="z-index: 1100;">
+        <div class="leave-confirm-box">
+            <h2 id="actionConfirmTitle" style="color: #333; margin-bottom: 12px;">❓ Megerősítés</h2>
+            <p id="actionConfirmText" style="color: #666; margin-bottom: 22px;">Biztosan végre szeretnéd hajtani ezt a műveletet?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-close" onclick="cancelPendingActionConfirm()">
+                    Mégse
+                </button>
+                <button id="actionConfirmYesBtn" class="modal-btn" style="background: #4f46e5; color: white;" onclick="executePendingActionConfirm()">
+                    Igen, folytatom
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Top/bottom card reveal confirmation modal -->
     <div id="revealConfirmModal" class="modal">
         <div class="leave-confirm-box">
             <h2 id="revealConfirmTitle" style="color: #333; margin-bottom: 12px;">👁️ Kártya Felfedése</h2>
             <p id="revealConfirmText" style="color: #666; margin-bottom: 22px;">Biztosan felfeded a kártyát?</p>
             <div class="modal-buttons">
-                <button class="modal-btn" style="background: #06b6d4; color: white;" onclick="confirmRevealCard()">
-                    Igen, felfedem
-                </button>
                 <button class="modal-btn modal-btn-close" onclick="cancelRevealCard()">
                     Mégse
+                </button>
+                <button class="modal-btn" style="background: #06b6d4; color: white;" onclick="confirmRevealCard()">
+                    Igen, felfedem
                 </button>
             </div>
         </div>
@@ -1291,11 +1307,11 @@
             <h2 style="color: #333; margin-bottom: 12px;">🔍 Teljes Húzópakli Megtekintése</h2>
             <p id="drawPileConfirmText" style="color: #666; margin-bottom: 22px;">Biztosan meg szeretnéd tekinteni a húzópakli tartalmát?</p>
             <div class="modal-buttons">
-                <button class="modal-btn" style="background: #059669; color: white;" onclick="confirmViewDrawPile()">
-                    Igen, megtekintem
-                </button>
                 <button class="modal-btn modal-btn-close" onclick="cancelViewDrawPile()">
                     Mégse
+                </button>
+                <button class="modal-btn" style="background: #059669; color: white;" onclick="confirmViewDrawPile()">
+                    Igen, megtekintem
                 </button>
             </div>
         </div>
@@ -1309,11 +1325,11 @@
             <img id="undoPreviewImage" class="undo-preview-img" src="" alt="Visszavont kártya" style="display: none;">
             <p style="color: #666; margin-bottom: 20px;">Biztosan visszavonod ezt a műveletet?</p>
             <div class="modal-buttons">
-                <button class="modal-btn" style="background: #8b5cf6; color: white;" onclick="confirmUndo()">
-                    Igen, visszavonom
-                </button>
                 <button class="modal-btn modal-btn-close" onclick="cancelUndo()">
                     Mégse
+                </button>
+                <button class="modal-btn" style="background: #8b5cf6; color: white;" onclick="confirmUndo()">
+                    Igen, visszavonom
                 </button>
             </div>
         </div>
@@ -1325,11 +1341,11 @@
             <h2 style="color: #333; margin-bottom: 15px;">🏁 Biztosan vége a játéknak?</h2>
             <p style="color: #666; margin-bottom: 25px;">Ez törli az összes paklit, a kezedben, a folyamatos régióban, a dobópakliban és a száműzött kártyák között lévő lapokat, a kártyahátlapot, valamint a Képességek résznél feltöltött kártyákat is. Ez a művelet nem vonható vissza.</p>
             <div class="modal-buttons">
-                <button class="modal-btn modal-btn-discard" onclick="confirmGameEnd()">
-                    Igen, törlöm
-                </button>
                 <button class="modal-btn modal-btn-close" onclick="cancelGameEnd()">
                     Mégse
+                </button>
+                <button class="modal-btn modal-btn-discard" onclick="confirmGameEnd()">
+                    Igen, törlöm
                 </button>
             </div>
         </div>
@@ -1352,11 +1368,11 @@
             <h2 style="color: #333; margin-bottom: 15px;">⚠️ Biztosan elhagyod az oldalt?</h2>
             <p style="color: #666; margin-bottom: 25px;">Az el nem mentett változások elveszhetnek (frissítés vagy vissza navigálás esetén).</p>
             <div class="modal-buttons">
-                <button class="modal-btn modal-btn-discard" onclick="confirmLeave()">
-                    Igen, elhagyom
-                </button>
                 <button class="modal-btn modal-btn-close" onclick="cancelLeave()">
                     Mégse, maradok
+                </button>
+                <button class="modal-btn modal-btn-discard" onclick="confirmLeave()">
+                    Igen, elhagyom
                 </button>
             </div>
         </div>
@@ -1374,6 +1390,29 @@
         let modalScalePercent = 100;
         let pendingDrawPileDeckId = null;
         let pendingRevealRequest = null;
+        let pendingActionCallback = null;
+
+        function requestActionConfirm(title, message, onConfirm, buttonColor = '#4f46e5') {
+            pendingActionCallback = onConfirm;
+            document.getElementById('actionConfirmTitle').textContent = title;
+            document.getElementById('actionConfirmText').textContent = message;
+            const yesBtn = document.getElementById('actionConfirmYesBtn');
+            if (yesBtn) yesBtn.style.background = buttonColor;
+            document.getElementById('actionConfirmModal').style.display = 'block';
+        }
+
+        function cancelPendingActionConfirm() {
+            pendingActionCallback = null;
+            document.getElementById('actionConfirmModal').style.display = 'none';
+        }
+
+        function executePendingActionConfirm() {
+            const cb = pendingActionCallback;
+            cancelPendingActionConfirm();
+            if (typeof cb === 'function') {
+                cb();
+            }
+        }
 
         // Mobil ghost-click (átkattintás) elleni védelem
         let modalCooldownUntil = 0;
@@ -2028,7 +2067,6 @@
                         <button class="btn" style="background: #06b6d4; color: white;" onclick="revealTopCard(${deck.id})">👁️ Felső Kártya Felfedése</button>
                         <button class="btn" style="background: #0891b2; color: white;" onclick="revealBottomCard(${deck.id})">👁️ Alsó Kártya Felfedése</button>
                         <button class="btn" style="background: #059669; color: white;" onclick="requestViewDrawPile(${deck.id})">🔍 Teljes Húzópakli Megtekintése</button>
-                        <button class="btn btn-success btn-draw-hero" onclick="drawCard(${deck.id})">🎴 Kártya Húzása</button>
                     </div>
 
                     <div class="controls">
@@ -2037,7 +2075,7 @@
                         </button>
                     </div>
 
-                    <div class="stats">
+                    <div class="stats" style="margin-bottom: 15px;">
                         <div class="stat-item">
                             <div class="stat-label">Húzópakliban</div>
                             <div class="stat-value" id="draw-count-${deck.id}">${deck.drawPile.length}</div>
@@ -2046,6 +2084,10 @@
                             <div class="stat-label">Dobópakliban</div>
                             <div class="stat-value" id="discard-count-${deck.id}">${deck.discardPile.length}</div>
                         </div>
+                    </div>
+
+                    <div class="controls" style="margin-bottom: 0;">
+                        <button class="btn btn-success btn-draw-hero" onclick="drawCard(${deck.id})">🎴 Kártya Húzása</button>
                     </div>
                 `;
                 container.appendChild(deckDiv);
@@ -2301,10 +2343,20 @@
         }
 
         function toggleHandFlip() {
-            handFlipped = !handFlipped;
-            syncHandFlipButtonUI();
-            renderHand();
-            persistState();
+            const actionText = handFlipped
+                ? 'Biztosan visszafordítod a kezedben lévő kártyákat?'
+                : 'Biztosan megfordítod (lefordítod) a kezedben lévő kártyákat?';
+            requestActionConfirm(
+                '🔄 Kártyák Megfordítása',
+                actionText,
+                () => {
+                    handFlipped = !handFlipped;
+                    syncHandFlipButtonUI();
+                    renderHand();
+                    persistState();
+                },
+                '#ec4899'
+            );
         }
 
         let currentModalCard = null;
@@ -2390,40 +2442,54 @@
 
         function moveHandToOngoing() {
             if (!currentModalCard || currentModalCard.source !== 'hand') return;
-            const { deckId, cardImg } = currentModalCard;
-            const deck = decks.find(d => d.id === deckId);
-            if (!deck || !deck.hand) return;
+            requestActionConfirm(
+                '🔁 Folyamatosba Rakom',
+                'Biztosan átrakod ezt a kártyát a Folyamatos régióba?',
+                () => {
+                    const { deckId, cardImg } = currentModalCard;
+                    const deck = decks.find(d => d.id === deckId);
+                    if (!deck || !deck.hand) return;
 
-            const cardIndex = getHandIndexForModal(deck);
-            if (cardIndex > -1) {
-                saveState('kéz → folyamatos', cardImg);
-                deck.hand.splice(cardIndex, 1);
-                if (!deck.ongoingPile) deck.ongoingPile = [];
-                deck.ongoingPile.unshift(cardImg);
-                renderDeck(deck);
-                renderHand();
-                renderOngoingZone();
-            }
-            closeModal();
+                    const cardIndex = getHandIndexForModal(deck);
+                    if (cardIndex > -1) {
+                        saveState('kéz → folyamatos', cardImg);
+                        deck.hand.splice(cardIndex, 1);
+                        if (!deck.ongoingPile) deck.ongoingPile = [];
+                        deck.ongoingPile.unshift(cardImg);
+                        renderDeck(deck);
+                        renderHand();
+                        renderOngoingZone();
+                    }
+                    closeModal();
+                },
+                '#ea580c'
+            );
         }
 
         function moveHandToBanished() {
             if (!currentModalCard || currentModalCard.source !== 'hand') return;
-            const { deckId, cardImg } = currentModalCard;
-            const deck = decks.find(d => d.id === deckId);
-            if (!deck || !deck.hand) return;
+            requestActionConfirm(
+                '🚫 Száműzés',
+                'Biztosan száműzöd ezt a kártyát a kezedből?',
+                () => {
+                    const { deckId, cardImg } = currentModalCard;
+                    const deck = decks.find(d => d.id === deckId);
+                    if (!deck || !deck.hand) return;
 
-            const cardIndex = getHandIndexForModal(deck);
-            if (cardIndex > -1) {
-                saveState('kéz → száműzés', cardImg);
-                deck.hand.splice(cardIndex, 1);
-                if (!deck.banishedPile) deck.banishedPile = [];
-                deck.banishedPile.unshift(cardImg);
-                renderDeck(deck);
-                renderHand();
-                renderBanishedZone();
-            }
-            closeModal();
+                    const cardIndex = getHandIndexForModal(deck);
+                    if (cardIndex > -1) {
+                        saveState('kéz → száműzés', cardImg);
+                        deck.hand.splice(cardIndex, 1);
+                        if (!deck.banishedPile) deck.banishedPile = [];
+                        deck.banishedPile.unshift(cardImg);
+                        renderDeck(deck);
+                        renderHand();
+                        renderBanishedZone();
+                    }
+                    closeModal();
+                },
+                '#111827'
+            );
         }
 
         function renderOngoingModalButtons() {
@@ -2612,8 +2678,15 @@
 
         function flipModalCard() {
             if (!currentModalCard || currentModalCard.source !== 'hand') return;
-            modalCardFlipped = !modalCardFlipped;
-            updateModalImageSrc();
+            requestActionConfirm(
+                '🔄 Kártya Megfordítása',
+                'Biztosan meg szeretnéd fordítani ezt a kártyát?',
+                () => {
+                    modalCardFlipped = !modalCardFlipped;
+                    updateModalImageSrc();
+                },
+                '#ec4899'
+            );
         }
 
         function updateNavigationArrows() {
@@ -2730,6 +2803,7 @@
 
         function closeAllModals() {
             closeModal();
+            cancelPendingActionConfirm();
             cancelRevealCard();
             cancelViewDrawPile();
             cancelSettingsOpen();
@@ -2741,50 +2815,61 @@
 
         function discardModalCard() {
             if (!currentModalCard || currentModalCard.source !== 'hand') return;
+            requestActionConfirm(
+                '🗂️ Dobópaklira Rakom',
+                'Biztosan a dobópaklira rakod ezt a kártyát?',
+                () => {
+                    const { deckId, cardImg } = currentModalCard;
+                    const deck = decks.find(d => d.id === deckId);
+                    if (!deck || !deck.hand) return;
 
-            const { deckId, cardImg } = currentModalCard;
-            const deck = decks.find(d => d.id === deckId);
-            if (!deck || !deck.hand) return;
-
-            const cardIndex = getHandIndexForModal(deck);
-            if (cardIndex > -1) {
-                saveState('kéz → dobópakli', cardImg);
-                deck.hand.splice(cardIndex, 1);
-                deck.discardPile.unshift(cardImg);
-                renderDeck(deck);
-                renderHand();
-            }
-
-            closeModal();
+                    const cardIndex = getHandIndexForModal(deck);
+                    if (cardIndex > -1) {
+                        saveState('kéz → dobópakli', cardImg);
+                        deck.hand.splice(cardIndex, 1);
+                        deck.discardPile.unshift(cardImg);
+                        renderDeck(deck);
+                        renderHand();
+                    }
+                    closeModal();
+                },
+                '#ef4444'
+            );
         }
 
         function shuffleHandBackToDraw(position = 'random') {
             if (!currentModalCard || currentModalCard.source !== 'hand') return;
+            const posLabel = position === 'top' ? 'tetejére' : position === 'bottom' ? 'aljára' : 'véletlenszerűen vissza';
+            requestActionConfirm(
+                '🎴 Vissza a Húzópakliba',
+                `Biztosan a húzópakli ${posLabel} rakod ezt a kártyát?`,
+                () => {
+                    const { deckId, cardImg } = currentModalCard;
+                    const deck = decks.find(d => d.id === deckId);
+                    if (!deck || !deck.hand) return;
 
-            const { deckId, cardImg } = currentModalCard;
-            const deck = decks.find(d => d.id === deckId);
-            if (!deck || !deck.hand) return;
+                    const cardIndex = getHandIndexForModal(deck);
+                    if (cardIndex > -1) {
+                        const stateLabel = position === 'top' ? 'tetejére' : position === 'bottom' ? 'aljára' : 'véletlenszerűen';
+                        saveState(`kéz → húzópakli (${stateLabel})`, cardImg);
+                        deck.hand.splice(cardIndex, 1);
 
-            const cardIndex = getHandIndexForModal(deck);
-            if (cardIndex > -1) {
-                const posLabel = position === 'top' ? 'tetejére' : position === 'bottom' ? 'aljára' : 'véletlenszerűen';
-                saveState(`kéz → húzópakli (${posLabel})`, cardImg);
-                deck.hand.splice(cardIndex, 1);
+                        if (position === 'top') {
+                            deck.drawPile.unshift(cardImg);
+                        } else if (position === 'bottom') {
+                            deck.drawPile.push(cardImg);
+                        } else {
+                            const randomPosition = Math.floor(Math.random() * (deck.drawPile.length + 1));
+                            deck.drawPile.splice(randomPosition, 0, cardImg);
+                        }
 
-                if (position === 'top') {
-                    deck.drawPile.unshift(cardImg);
-                } else if (position === 'bottom') {
-                    deck.drawPile.push(cardImg);
-                } else {
-                    const randomPosition = Math.floor(Math.random() * (deck.drawPile.length + 1));
-                    deck.drawPile.splice(randomPosition, 0, cardImg);
-                }
-
-                renderDeck(deck);
-                renderHand();
-            }
-
-            closeModal();
+                        renderDeck(deck);
+                        renderHand();
+                    }
+                    closeModal();
+                },
+                position === 'top' ? '#f59e0b' : position === 'bottom' ? '#d97706' : '#8b5cf6'
+            );
         }
 
         function shuffleHandToDrawRandom() {
@@ -2856,6 +2941,10 @@
 
         document.getElementById('revealConfirmModal').addEventListener('click', function(event) {
             if (event.target === this) cancelRevealCard();
+        });
+
+        document.getElementById('actionConfirmModal').addEventListener('click', function(event) {
+            if (event.target === this) cancelPendingActionConfirm();
         });
 
         document.getElementById('drawPileConfirmModal').addEventListener('click', function(event) {
@@ -3122,9 +3211,16 @@
             const deck = decks.find(d => d.id === deckId);
             if (!deck) return;
 
-            saveState('húzópakli keverése');
-            deck.drawPile = shuffle(deck.drawPile);
-            renderDeck(deck);
+            requestActionConfirm(
+                '🔀 Húzópakli Keverése',
+                'Biztosan meg szeretnéd keverni a húzópaklit?',
+                () => {
+                    saveState('húzópakli keverése');
+                    deck.drawPile = shuffle(deck.drawPile);
+                    renderDeck(deck);
+                },
+                '#667eea'
+            );
         }
 
         function requestRevealCard(deckId, position) {
@@ -3152,6 +3248,7 @@
 
         function confirmRevealCard() {
             const req = pendingRevealRequest;
+            cancelPendingActionConfirm();
             cancelRevealCard();
             if (!req) return;
 
@@ -3403,14 +3500,21 @@
                 return;
             }
 
-            const card = deck.drawPile[0];
-            saveState('húzópakli → kéz', card);
-            deck.drawPile.shift();
-            if (!deck.hand) deck.hand = [];
-            deck.hand.unshift(card);
+            requestActionConfirm(
+                '🎴 Kártya Húzása',
+                'Biztosan húzni szeretnél egy kártyát a húzópakliból?',
+                () => {
+                    const card = deck.drawPile[0];
+                    saveState('húzópakli → kéz', card);
+                    deck.drawPile.shift();
+                    if (!deck.hand) deck.hand = [];
+                    deck.hand.unshift(card);
 
-            renderDeck(deck);
-            renderHand();
+                    renderDeck(deck);
+                    renderHand();
+                },
+                '#10b981'
+            );
         }
 
         const hasSavedState = loadPersistedState();
