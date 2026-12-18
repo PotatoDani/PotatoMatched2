@@ -2231,19 +2231,23 @@
             });
         }
 
+        function getOrderedHandCards() {
+            const allCards = [];
+            decks.forEach(deck => {
+                if (deck.hand) {
+                    deck.hand.forEach((card, idx) => {
+                        allCards.push({ deckId: deck.id, handIndex: idx, cardImg: card });
+                    });
+                }
+            });
+            return allCards;
+        }
+
         function renderHand() {
             persistState();
             const handDiv = document.getElementById('hand');
             const countBadge = document.getElementById('hand-count-badge');
-            const allCards = [];
-
-            decks.forEach(deck => {
-                if (deck.hand) {
-                    deck.hand.forEach(card => {
-                        allCards.push({ deckId: deck.id, cardImg: card });
-                    });
-                }
-            });
+            const allCards = getOrderedHandCards();
 
             if (countBadge) {
                 countBadge.textContent = `${allCards.length} lap`;
@@ -2255,7 +2259,7 @@
             }
 
             handDiv.innerHTML = '';
-            allCards.forEach(({ deckId, cardImg }) => {
+            allCards.forEach(({ deckId, handIndex, cardImg }) => {
                 const card = document.createElement('div');
                 card.className = 'card card-in-hand';
 
@@ -2273,7 +2277,7 @@
                 card.onclick = (e) => {
                     e.stopPropagation();
                     if (isModalOnCooldown()) return;
-                    showCardModal(deckId, cardImg);
+                    showCardModal(deckId, cardImg, handIndex);
                 };
                 handDiv.appendChild(card);
             });
@@ -2335,18 +2339,22 @@
             `;
         }
 
-        function showCardModal(deckId, cardImg) {
-            modalNavList = [];
-            decks.forEach(deck => {
-                if (deck.hand) {
-                    deck.hand.forEach(card => {
-                        modalNavList.push({ deckId: deck.id, cardImg: card, source: 'hand' });
-                    });
-                }
-            });
+        function showCardModal(deckId, cardImg, handIndex = -1) {
+            modalNavList = getOrderedHandCards().map(item => ({
+                deckId: item.deckId,
+                handIndex: item.handIndex,
+                cardImg: item.cardImg,
+                source: 'hand'
+            }));
 
-            modalNavIndex = modalNavList.findIndex(c => c.deckId === deckId && c.cardImg === cardImg);
-            currentModalCard = { deckId, cardImg, source: 'hand' };
+            if (handIndex >= 0) {
+                modalNavIndex = modalNavList.findIndex(c => c.deckId === deckId && c.handIndex === handIndex);
+            } else {
+                modalNavIndex = modalNavList.findIndex(c => c.deckId === deckId && c.cardImg === cardImg);
+            }
+            if (modalNavIndex < 0) modalNavIndex = 0;
+
+            currentModalCard = { deckId, handIndex, cardImg, source: 'hand' };
 
             modalCardFlipped = handFlipped;
             updateModalImageSrc();
@@ -2355,18 +2363,26 @@
             document.getElementById('cardModal').style.display = 'block';
         }
 
+        function getHandIndexForModal(deck) {
+            if (!deck || !deck.hand) return -1;
+            if (typeof currentModalCard.handIndex === 'number' && currentModalCard.handIndex >= 0 && deck.hand[currentModalCard.handIndex] === currentModalCard.cardImg) {
+                return currentModalCard.handIndex;
+            }
+            return deck.hand.indexOf(currentModalCard.cardImg);
+        }
+
         function moveHandToOngoing() {
             if (!currentModalCard || currentModalCard.source !== 'hand') return;
             const { deckId, cardImg } = currentModalCard;
             const deck = decks.find(d => d.id === deckId);
             if (!deck || !deck.hand) return;
 
-            const cardIndex = deck.hand.indexOf(cardImg);
+            const cardIndex = getHandIndexForModal(deck);
             if (cardIndex > -1) {
                 saveState('kéz → folyamatos', cardImg);
                 deck.hand.splice(cardIndex, 1);
                 if (!deck.ongoingPile) deck.ongoingPile = [];
-                deck.ongoingPile.push(cardImg);
+                deck.ongoingPile.unshift(cardImg);
                 renderDeck(deck);
                 renderHand();
                 renderOngoingZone();
@@ -2380,12 +2396,12 @@
             const deck = decks.find(d => d.id === deckId);
             if (!deck || !deck.hand) return;
 
-            const cardIndex = deck.hand.indexOf(cardImg);
+            const cardIndex = getHandIndexForModal(deck);
             if (cardIndex > -1) {
                 saveState('kéz → száműzés', cardImg);
                 deck.hand.splice(cardIndex, 1);
                 if (!deck.banishedPile) deck.banishedPile = [];
-                deck.banishedPile.push(cardImg);
+                deck.banishedPile.unshift(cardImg);
                 renderDeck(deck);
                 renderHand();
                 renderBanishedZone();
@@ -2447,7 +2463,7 @@
             if (card) {
                 saveState('folyamatos → dobópakli', card);
                 deck.ongoingPile.splice(cardIndex, 1);
-                deck.discardPile.push(card);
+                deck.discardPile.unshift(card);
                 renderDeck(deck);
                 renderOngoingZone();
             }
@@ -2490,7 +2506,7 @@
                 saveState('folyamatos → száműzés', card);
                 deck.ongoingPile.splice(cardIndex, 1);
                 if (!deck.banishedPile) deck.banishedPile = [];
-                deck.banishedPile.push(card);
+                deck.banishedPile.unshift(card);
                 renderDeck(deck);
                 renderOngoingZone();
                 renderBanishedZone();
@@ -2563,10 +2579,10 @@
                 deck.banishedPile.splice(cardIndex, 1);
                 if (target === 'hand') {
                     if (!deck.hand) deck.hand = [];
-                    deck.hand.push(card);
+                    deck.hand.unshift(card);
                     renderHand();
                 } else if (target === 'discard') {
-                    deck.discardPile.push(card);
+                    deck.discardPile.unshift(card);
                 } else {
                     const randomPos = Math.floor(Math.random() * (deck.drawPile.length + 1));
                     deck.drawPile.splice(randomPos, 0, card);
@@ -2678,7 +2694,7 @@
                 saveState('dobópakli → száműzés', card);
                 deck.discardPile.splice(cardIndex, 1);
                 if (!deck.banishedPile) deck.banishedPile = [];
-                deck.banishedPile.push(card);
+                deck.banishedPile.unshift(card);
                 renderDeck(deck);
                 renderBanishedZone();
             }
@@ -2712,11 +2728,11 @@
             const deck = decks.find(d => d.id === deckId);
             if (!deck || !deck.hand) return;
 
-            const cardIndex = deck.hand.indexOf(cardImg);
+            const cardIndex = getHandIndexForModal(deck);
             if (cardIndex > -1) {
                 saveState('kéz → dobópakli', cardImg);
                 deck.hand.splice(cardIndex, 1);
-                deck.discardPile.push(cardImg);
+                deck.discardPile.unshift(cardImg);
                 renderDeck(deck);
                 renderHand();
             }
@@ -2731,7 +2747,7 @@
             const deck = decks.find(d => d.id === deckId);
             if (!deck || !deck.hand) return;
 
-            const cardIndex = deck.hand.indexOf(cardImg);
+            const cardIndex = getHandIndexForModal(deck);
             if (cardIndex > -1) {
                 const posLabel = position === 'top' ? 'tetejére' : position === 'bottom' ? 'aljára' : 'véletlenszerűen';
                 saveState(`kéz → húzópakli (${posLabel})`, cardImg);
@@ -2769,7 +2785,7 @@
                 saveState('dobópakli → kéz', card);
                 deck.discardPile.splice(cardIndex, 1);
                 if (!deck.hand) deck.hand = [];
-                deck.hand.push(card);
+                deck.hand.unshift(card);
                 renderDeck(deck);
                 renderHand();
             }
@@ -2971,7 +2987,7 @@
                 if (file.type.startsWith('image/')) {
                     const reader = new FileReader();
                     reader.onload = (e) => {
-                        abilityCards.push({
+                        abilityCards.unshift({
                             id: Date.now() + Math.random(),
                             image: e.target.result
                         });
@@ -3072,7 +3088,7 @@
                 if (file.type.startsWith('image/')) {
                     const reader = new FileReader();
                     reader.onload = (e) => {
-                        deck.drawPile.push(e.target.result);
+                        deck.drawPile.unshift(e.target.result);
                         renderDeck(deck);
                     };
                     reader.readAsDataURL(file);
@@ -3202,7 +3218,7 @@
                 saveState('húzópakli → kéz', card);
                 deck.drawPile.splice(cardIndex, 1);
                 if (!deck.hand) deck.hand = [];
-                deck.hand.push(card);
+                deck.hand.unshift(card);
                 renderDeck(deck);
                 renderHand();
             }
@@ -3220,7 +3236,7 @@
             if (card) {
                 saveState('húzópakli → dobópakli', card);
                 deck.drawPile.splice(cardIndex, 1);
-                deck.discardPile.push(card);
+                deck.discardPile.unshift(card);
                 renderDeck(deck);
             }
             closeModal();
@@ -3292,7 +3308,7 @@
             } else {
                 deck.drawPile.pop();
             }
-            deck.discardPile.push(card);
+            deck.discardPile.unshift(card);
             renderDeck(deck);
             closeModal();
         }
@@ -3343,7 +3359,7 @@
             saveState('húzópakli → kéz', card);
             deck.drawPile.shift();
             if (!deck.hand) deck.hand = [];
-            deck.hand.push(card);
+            deck.hand.unshift(card);
 
             renderDeck(deck);
             renderHand();
@@ -3358,3 +3374,4 @@
     </script>
 </body>
 </html>
+```[cite: 1]
