@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unmatched Paklikezelő</title>
     <style>
+        :root {
+            --preview-card-scale: 1;
+            --modal-card-scale: 1;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -16,6 +21,7 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             padding: 20px;
             min-height: 100vh;
+            touch-action: manipulation;
         }
 
         .container {
@@ -27,12 +33,92 @@
             box-shadow: 0 10px 40px rgba(0,0,0,0.3);
         }
 
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .top-header-spacer {
+            width: 210px;
+            display: none;
+        }
+
         h1 {
+            flex: 1 1 auto;
             text-align: center;
             color: #333;
-            margin-bottom: 30px;
+            margin: 0;
             font-size: 2.5em;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-settings {
+            background: #1f2937;
+            color: white;
+            margin: 0;
+            padding: 11px 18px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-settings:hover {
+            background: #111827;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 24, 39, 0.3);
+        }
+
+        .transfer-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+        }
+
+        .transfer-info {
+            color: #374151;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        .transfer-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .status-banner {
+            display: none;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .status-banner.success {
+            display: block;
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .status-banner.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
         }
 
         .deck-container {
@@ -82,6 +168,7 @@
             font-weight: bold;
             transition: all 0.3s;
             margin: 5px;
+            touch-action: manipulation;
         }
 
         .btn-primary {
@@ -106,6 +193,52 @@
             box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
         }
 
+        .btn-draw-hero {
+            flex: 1 1 100%;
+            width: 100%;
+            min-height: 64px;
+            padding: 18px 28px;
+            font-size: 1.35em;
+            letter-spacing: 0.4px;
+            border-radius: 10px;
+            margin: 4px 0;
+            box-shadow: 0 5px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-export {
+            background: #4f46e5;
+            color: white;
+            margin: 0;
+        }
+
+        .btn-export:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.35);
+        }
+
+        .btn-import {
+            background: #0ea5e9;
+            color: white;
+            margin: 0;
+        }
+
+        .btn-import:hover {
+            background: #0284c7;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(14, 165, 233, 0.35);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+        }
+
         .controls {
             display: flex;
             gap: 10px;
@@ -114,14 +247,15 @@
         }
 
         .card {
-            width: 100px;
-            height: 140px;
+            width: calc(100px * var(--preview-card-scale));
+            height: calc(140px * var(--preview-card-scale));
             border-radius: 8px;
             overflow: hidden;
             cursor: pointer;
             transition: all 0.3s;
             box-shadow: 0 2px 8px rgba(0,0,0,0.2);
             position: relative;
+            touch-action: manipulation;
         }
 
         .card:hover {
@@ -144,23 +278,45 @@
             margin-top: 20px;
         }
 
+        .hand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
         .hand-title {
             font-size: 1.3em;
             color: #667eea;
-            margin-bottom: 15px;
+            margin: 0;
             font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hand-count-badge {
+            background: #667eea;
+            color: white;
+            font-size: 0.78em;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: 700;
         }
 
         .hand-cards {
             display: flex;
             gap: 15px;
             flex-wrap: wrap;
-            min-height: 160px;
+            min-height: calc(160px * var(--preview-card-scale));
+            align-items: flex-start;
         }
 
         .card-in-hand {
-            width: 120px;
-            height: 168px;
+            width: calc(120px * var(--preview-card-scale));
+            height: calc(168px * var(--preview-card-scale));
         }
 
         .empty-message {
@@ -168,9 +324,10 @@
             font-style: italic;
             padding: 20px;
             text-align: center;
+            width: 100%;
         }
 
-        .card-back-section, .ability-section {
+        .card-back-section, .ability-section, .zone-section {
             border-radius: 15px;
             padding: 20px;
             margin-bottom: 30px;
@@ -185,9 +342,127 @@
             background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
         }
 
+        .draw-pile-section {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            margin-top: 0;
+            margin-bottom: 30px;
+        }
+
+        .ongoing-section {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+        }
+
+        .discard-section {
+            background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%);
+            margin-top: 25px;
+        }
+
+        .banished-section {
+            background: linear-gradient(135deg, #374151 0%, #111827 100%);
+            margin-top: 25px;
+        }
+
+        .accordion-header {
+            cursor: pointer;
+            user-select: none;
+            margin-bottom: 0;
+            padding: 4px 0;
+            touch-action: manipulation;
+        }
+
+        .accordion-header:hover {
+            opacity: 0.92;
+        }
+
+        .accordion-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .accordion-chevron {
+            display: inline-block;
+            font-size: 1.1em;
+            line-height: 1;
+            transition: transform 0.25s ease;
+        }
+
+        .accordion-section.open .accordion-chevron {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            display: none;
+            margin-top: 15px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .accordion-section.open .accordion-content {
+            display: block;
+        }
+
+        .zone-cards-display {
+            margin-top: 10px;
+            min-height: calc(180px * var(--preview-card-scale));
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-content: flex-start;
+        }
+
+        .zone-card {
+            width: calc(120px * var(--preview-card-scale));
+            height: calc(168px * var(--preview-card-scale));
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            position: relative;
+            touch-action: manipulation;
+        }
+
+        .zone-card:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .zone-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .zone-card-index {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.65);
+            color: white;
+            font-size: 0.75em;
+            text-align: center;
+            padding: 3px;
+        }
+
+        .draw-pile-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: white;
+            font-size: 0.92em;
+        }
+
         .ability-cards-display {
-            margin-top: 20px;
-            min-height: 180px;
+            margin-top: 15px;
+            min-height: calc(180px * var(--preview-card-scale));
             background: white;
             border-radius: 10px;
             padding: 15px;
@@ -198,14 +473,15 @@
         }
 
         .ability-card {
-            width: 120px;
-            height: 168px;
+            width: calc(120px * var(--preview-card-scale));
+            height: calc(168px * var(--preview-card-scale));
             border-radius: 8px;
             overflow: hidden;
             cursor: pointer;
             transition: all 0.3s;
             box-shadow: 0 2px 8px rgba(0,0,0,0.2);
             position: relative;
+            touch-action: manipulation;
         }
 
         .ability-card:hover {
@@ -250,19 +526,38 @@
             font-weight: bold;
             margin-bottom: 15px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-title.accordion-header {
+            margin-bottom: 0;
+        }
+
+        .zone-badge {
+            font-size: 0.78em;
+            background: rgba(0,0,0,0.25);
+            padding: 4px 10px;
+            border-radius: 999px;
         }
 
         .card-back-preview {
             margin-top: 15px;
-            min-height: 140px;
+            min-height: 40px;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
+            gap: 12px;
         }
 
         .card-back-preview img {
-            max-width: 100px;
-            max-height: 140px;
+            width: calc(100px * var(--preview-card-scale));
+            height: calc(140px * var(--preview-card-scale));
+            object-fit: cover;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             cursor: pointer;
@@ -281,6 +576,7 @@
             transition: all 0.3s;
             box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             margin-bottom: 15px;
+            touch-action: manipulation;
         }
 
         .flip-hand-btn:hover {
@@ -336,6 +632,8 @@
             height: 100%;
             background-color: rgba(0, 0, 0, 0.9);
             animation: fadeIn 0.3s;
+            touch-action: manipulation;
+            overflow: auto;
         }
 
         @keyframes fadeIn {
@@ -346,8 +644,9 @@
         .modal-content {
             position: relative;
             margin: 2% auto;
-            width: 90%;
-            max-width: 500px;
+            width: fit-content;
+            max-width: 94vw;
+            min-width: min(320px, 90vw);
             animation: slideIn 0.3s;
             display: flex;
             flex-direction: column;
@@ -364,10 +663,140 @@
             border-radius: 15px;
             padding: 30px;
             text-align: center;
-            max-width: 400px;
-            width: 90%;
+            max-width: 520px;
+            width: 92%;
+            max-height: 90vh;
+            overflow-y: auto;
             animation: slideIn 0.3s;
             box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .settings-info-box {
+            background: #eef2ff;
+            border: 2px solid #818cf8;
+            border-radius: 12px;
+            padding: 13px 16px;
+            margin-bottom: 16px;
+            color: #1e1b4b;
+            font-size: 0.95em;
+            line-height: 1.45;
+            text-align: left;
+        }
+
+        .settings-scale-box {
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .settings-scale-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #1f2937;
+            flex-wrap: wrap;
+        }
+
+        .settings-scale-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .settings-number-input {
+            width: 92px;
+            padding: 6px 10px;
+            border: 2px solid #4f46e5;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 700;
+            color: #1f2937;
+            background: white;
+            text-align: right;
+        }
+
+        .settings-number-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+        }
+
+        .settings-scale-value {
+            background: #4f46e5;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.85em;
+            min-width: 62px;
+            text-align: center;
+        }
+
+        .settings-slider {
+            width: 100%;
+            accent-color: #4f46e5;
+            cursor: pointer;
+            height: 8px;
+        }
+
+        .settings-hint {
+            margin-top: 8px;
+            margin-bottom: 16px;
+            font-size: 0.82em;
+            color: #4b5563;
+            text-align: left;
+        }
+
+        .settings-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .settings-preset-btn {
+            padding: 8px 6px;
+            border: 2px solid #d1d5db;
+            background: white;
+            color: #1f2937;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .settings-preset-btn:hover,
+        .settings-preset-btn.active {
+            border-color: #4f46e5;
+            background: #eef2ff;
+            color: #3730a3;
+        }
+
+        .undo-detail-box {
+            background: #f3f4f6;
+            border: 2px solid #8b5cf6;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            color: #312e81;
+            font-weight: 700;
+            font-size: 1.05em;
+            word-break: break-word;
+        }
+
+        .undo-preview-img {
+            width: calc(96px * var(--preview-card-scale));
+            height: calc(134px * var(--preview-card-scale));
+            object-fit: cover;
+            border-radius: 8px;
+            margin: 0 auto 18px;
+            display: block;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
         }
 
         .game-end-btn {
@@ -392,98 +821,29 @@
             box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
         }
 
-        .draw-pile-viewer {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            width: 95%;
-            max-width: 700px;
-            max-height: 85vh;
-            overflow-y: auto;
-            animation: slideIn 0.3s;
-            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
-            z-index: 1001;
-        }
-
-        .draw-pile-viewer-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .draw-pile-viewer-header h2 {
-            color: #059669;
-            font-size: 1.3em;
-        }
-
-        .draw-pile-viewer-cards {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: flex-start;
-        }
-
-        .draw-pile-viewer-card {
-            width: 100px;
-            height: 140px;
-            border-radius: 8px;
-            overflow: hidden;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-            position: relative;
-            flex-shrink: 0;
-        }
-
-        .draw-pile-viewer-card:hover {
-            transform: scale(1.07) translateY(-4px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-            z-index: 10;
-        }
-
-        .draw-pile-viewer-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .draw-pile-card-index {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0,0,0,0.6);
-            color: white;
-            font-size: 0.75em;
-            text-align: center;
-            padding: 3px;
-        }
-
         @keyframes slideIn {
             from { transform: translateY(-50px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
 
         .modal-card-image {
-            width: auto;
-            max-width: 100%;
-            max-height: 55vh;
+            width: calc(300px * var(--modal-card-scale));
+            height: calc(420px * var(--modal-card-scale));
+            max-width: none;
+            max-height: none;
             object-fit: contain;
             border-radius: 12px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            touch-action: manipulation;
         }
 
-        /* 2 oszlopos gombelrendezés */
         .modal-buttons {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
             width: 100%;
+            max-width: 500px;
             margin-top: 15px;
         }
 
@@ -502,6 +862,7 @@
             text-align: center;
             line-height: 1.2;
             min-height: 48px;
+            touch-action: manipulation;
         }
 
         .modal-btn-discard {
@@ -511,6 +872,16 @@
 
         .modal-btn-discard:hover {
             background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .modal-btn-banish {
+            background: #111827;
+            color: white;
+        }
+
+        .modal-btn-banish:hover {
+            background: #1f2937;
             transform: translateY(-2px);
         }
 
@@ -534,6 +905,7 @@
             cursor: pointer;
             transition: all 0.3s;
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            touch-action: manipulation;
         }
 
         .close:hover {
@@ -543,8 +915,8 @@
 
         .modal-nav-left,
         .modal-nav-right {
-            position: absolute;
-            top: 40%;
+            position: fixed;
+            top: 45%;
             transform: translateY(-50%);
             color: white;
             font-size: 50px;
@@ -554,11 +926,11 @@
             user-select: none;
             transition: all 0.3s;
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-            z-index: 1001;
+            z-index: 1002;
         }
 
-        .modal-nav-left { left: -50px; }
-        .modal-nav-right { right: -50px; }
+        .modal-nav-left { left: 16px; }
+        .modal-nav-right { right: 16px; }
 
         .modal-nav-left:hover,
         .modal-nav-right:hover {
@@ -569,13 +941,32 @@
         .modal-nav-left.hidden,
         .modal-nav-right.hidden { display: none; }
 
+        @media (min-width: 769px) {
+            .top-header-spacer { display: block; }
+        }
+
         @media (max-width: 768px) {
             .container { padding: 15px; }
-            h1 { font-size: 1.8em; }
-            .card { width: 80px; height: 112px; }
-            .card-in-hand { width: 100px; height: 140px; }
+            .top-header { justify-content: center; }
+            h1 { font-size: 1.8em; flex: 1 1 100%; }
+            .card { width: calc(80px * var(--preview-card-scale)); height: calc(112px * var(--preview-card-scale)); }
+            .card-in-hand { width: calc(100px * var(--preview-card-scale)); height: calc(140px * var(--preview-card-scale)); }
+            .zone-card { width: calc(100px * var(--preview-card-scale)); height: calc(140px * var(--preview-card-scale)); }
 
-            /* Telefonon a paklikezelő műveleti gombjai két oszlopban jelenjenek meg. */
+            .transfer-bar { padding: 12px; }
+            .transfer-actions {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+                gap: 8px;
+            }
+            .transfer-actions .btn {
+                width: 100%;
+                min-height: 46px;
+                padding: 10px 8px;
+                font-size: 0.9em;
+            }
+
             .controls {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -593,16 +984,18 @@
                 white-space: normal;
                 overflow-wrap: anywhere;
             }
+            .controls .btn-draw-hero {
+                grid-column: 1 / -1;
+                min-height: 68px;
+                padding: 18px 14px;
+                font-size: 1.25em;
+            }
 
-            /* A kártya megnyitásakor megjelenő műveletek is mindig kétoszloposak. */
             .modal-content {
                 width: calc(100% - 28px);
-                max-width: 500px;
-                margin: 0 auto;
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
+                max-width: none;
+                margin: 24px auto;
+                position: relative;
             }
             .modal-buttons {
                 display: grid !important;
@@ -623,66 +1016,163 @@
                 overflow-wrap: anywhere;
             }
             .modal-card-image {
-                max-height: 43vh;
+                width: calc(240px * var(--modal-card-scale));
+                height: calc(336px * var(--modal-card-scale));
             }
             .modal-nav-left, .modal-nav-right {
                 font-size: 40px;
                 padding: 5px;
                 top: 35%;
             }
-            .modal-nav-left { left: -10px; }
-            .modal-nav-right { right: -10px; }
+            .modal-nav-left { left: 4px; }
+            .modal-nav-right { right: 4px; }
             .close { top: -30px; right: 0; }
         }
 
         @media (max-width: 380px) {
             .container { padding: 10px; }
             .controls .btn,
-            .modal-buttons .modal-btn {
+            .modal-buttons .modal-btn,
+            .transfer-actions .btn {
                 font-size: 0.76em;
                 padding: 9px 4px;
+            }
+            .controls .btn-draw-hero {
+                font-size: 1.1em;
+                padding: 16px 8px;
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🎴 Unmatched Paklikezelő</h1>
-        
-        <div class="ability-section">
-            <div class="section-title">⚡ Képességek</div>
-            <div class="upload-area" onclick="document.getElementById('ability-cards-input').click()" 
-                 ondragover="handleDragOver(event)" 
-                 ondragleave="handleDragLeave(event)"
-                 ondrop="handleAbilityCardsDrop(event)">
-                📤 Kattints vagy húzd ide a képesség kártyákat (több kép is)
-                <input type="file" id="ability-cards-input" multiple accept="image/*" onchange="handleAbilityCardsSelect(event)">
+        <div class="top-header">
+            <div class="top-header-spacer" aria-hidden="true"></div>
+            <h1>🎴 Unmatched Paklikezelő</h1>
+            <button class="btn btn-settings" type="button" onclick="requestSettingsOpen()">
+                ⚙️ Beállítások és információk
+            </button>
+        </div>
+
+        <div class="transfer-bar">
+            <div class="transfer-info">
+                <strong>📦 Csomag átvitele másik eszközre:</strong> Exportáld egyetlen <code>.json</code> fájlba a paklikat, a hátlapot és a karakter képességkártyáit, majd töltsd be a másik eszközön.
             </div>
-            <div class="ability-cards-display" id="ability-cards-display">
-                <div class="empty-message">Még nincs feltöltött képesség kártya</div>
+            <div class="transfer-actions">
+                <button class="btn btn-export" type="button" onclick="exportBundleToFile()">
+                    ⬇️ Exportálás (.json)
+                </button>
+                <button class="btn btn-import" type="button" onclick="triggerImportBundle()">
+                    ⬆️ Importálás (.json)
+                </button>
+                <input type="file" id="bundle-import-input" accept=".json,application/json" onchange="handleImportBundleSelect(event)">
             </div>
         </div>
 
-        <div class="card-back-section">
-            <div class="section-title">🎨 Kártyahátlap Beállítása</div>
-            <div class="upload-area" onclick="document.getElementById('card-back-input').click()" 
-                 ondragover="handleDragOver(event)" 
-                 ondragleave="handleDragLeave(event)"
-                 ondrop="handleCardBackDrop(event)">
-                <span id="card-back-status">📤 Kattints vagy húzd ide a kártyahátlap képet</span>
-                <input type="file" id="card-back-input" accept="image/*" onchange="handleCardBackSelect(event)">
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="ability-section accordion-section" id="ability-section">
+            <div class="section-title accordion-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleAccordion('ability-section', this)" onkeydown="handleAccordionKeydown(event, 'ability-section', this)">
+                <span>⚡ Képességek</span>
+                <div class="accordion-meta">
+                    <span class="zone-badge" id="ability-count-badge">0 kártya</span>
+                    <span class="accordion-chevron" aria-hidden="true">▾</span>
+                </div>
             </div>
-            <div id="card-back-preview" class="card-back-preview"></div>
+            <div class="accordion-content">
+                <div class="upload-area" onclick="document.getElementById('ability-cards-input').click()"
+                     ondragover="handleDragOver(event)"
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleAbilityCardsDrop(event)">
+                    📤 Kattints vagy húzd ide a képesség kártyákat (több kép is)
+                    <input type="file" id="ability-cards-input" multiple accept="image/*" onchange="handleAbilityCardsSelect(event)">
+                </div>
+                <div class="ability-cards-display" id="ability-cards-display">
+                    <div class="empty-message">Még nincs feltöltött képesség kártya</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-back-section accordion-section" id="card-back-section">
+            <div class="section-title accordion-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleAccordion('card-back-section', this)" onkeydown="handleAccordionKeydown(event, 'card-back-section', this)">
+                <span>🎨 Kártyahátlap Beállítása</span>
+                <div class="accordion-meta">
+                    <span class="zone-badge" id="card-back-badge">Nincs beállítva</span>
+                    <span class="accordion-chevron" aria-hidden="true">▾</span>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="upload-area" onclick="document.getElementById('card-back-input').click()"
+                     ondragover="handleDragOver(event)"
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleCardBackDrop(event)">
+                    <span id="card-back-status">📤 Kattints vagy húzd ide a kártyahátlap képet</span>
+                    <input type="file" id="card-back-input" accept="image/*" onchange="handleCardBackSelect(event)">
+                </div>
+                <div id="card-back-preview" class="card-back-preview"></div>
+            </div>
+        </div>
+
+        <div id="draw-piles-container"></div>
+
+        <div class="zone-section ongoing-section accordion-section" id="ongoing-section">
+            <div class="section-title accordion-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleAccordion('ongoing-section', this)" onkeydown="handleAccordionKeydown(event, 'ongoing-section', this)">
+                <span>🔁 FOLYAMATOS</span>
+                <div class="accordion-meta">
+                    <span class="zone-badge" id="ongoing-count">0 kártya</span>
+                    <span class="accordion-chevron" aria-hidden="true">▾</span>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="zone-cards-display" id="ongoing-cards">
+                    <div class="empty-message">Nincs kártya a Folyamatos régióban</div>
+                </div>
+            </div>
         </div>
 
         <div id="decks-container"></div>
 
         <div class="hand-area">
-            <div class="hand-title">🤚 Kezedben Lévő Kártyák</div>
+            <div class="hand-header">
+                <div class="hand-title">
+                    <span>🤚 Kezedben Lévő Kártyák</span>
+                    <span class="hand-count-badge" id="hand-count-badge">0 lap</span>
+                </div>
+            </div>
             <button class="flip-hand-btn" onclick="toggleHandFlip()">
                 🔄 <span id="flip-btn-text">Kártyák Megfordítása</span>
             </button>
             <div class="hand-cards" id="hand"></div>
+        </div>
+
+        <div class="zone-section discard-section accordion-section" id="discard-section">
+            <div class="section-title accordion-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleAccordion('discard-section', this)" onkeydown="handleAccordionKeydown(event, 'discard-section', this)">
+                <span>🗂️ DOBÓPAKLI</span>
+                <div class="accordion-meta">
+                    <span class="zone-badge" id="discard-zone-count">0 kártya</span>
+                    <span class="accordion-chevron" aria-hidden="true">▾</span>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="zone-cards-display" id="discard-cards">
+                    <div class="empty-message">Nincs kártya a dobópakliban</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="zone-section banished-section accordion-section" id="banished-section">
+            <div class="section-title accordion-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleAccordion('banished-section', this)" onkeydown="handleAccordionKeydown(event, 'banished-section', this)">
+                <span>🚫 SZÁMŰZÉS</span>
+                <div class="accordion-meta">
+                    <span class="zone-badge" id="banished-count">0 kártya</span>
+                    <span class="accordion-chevron" aria-hidden="true">▾</span>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="zone-cards-display" id="banished-cards">
+                    <div class="empty-message">Nincs száműzött kártya</div>
+                </div>
+            </div>
         </div>
 
         <button class="game-end-btn" onclick="requestGameEnd()">
@@ -690,11 +1180,134 @@
         </button>
     </div>
 
+    <!-- Settings entry confirmation modal -->
+    <div id="settingsEnterConfirmModal" class="modal">
+        <div class="leave-confirm-box">
+            <h2 style="color: #333; margin-bottom: 12px;">⚙️ Beállítások és információk megnyitása</h2>
+            <p style="color: #666; margin-bottom: 22px;">Biztosan be szeretnél lépni a Beállítások és információk menübe?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn" style="background: #4f46e5; color: white;" onclick="confirmSettingsOpen()">
+                    Igen, belépek
+                </button>
+                <button class="modal-btn modal-btn-close" onclick="cancelSettingsOpen()">
+                    Mégse
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings panel modal -->
+    <div id="settingsModal" class="modal">
+        <div class="leave-confirm-box">
+            <h2 style="color: #333; margin-bottom: 12px;">⚙️ Beállítások és információk</h2>
+            <div class="settings-info-box">
+                ℹ️ Ajánlott a feltöltött képek minőségét és méretét lekicsinyíteni, hogy kényelmesebben működön a program, ne akadjon annyira
+            </div>
+            <p style="color: #666; margin-bottom: 18px;">Külön állíthatod be a kézben/pakliban látható előnézeti kártyák és a megnyitott (nagyított) kártya méretét.</p>
+
+            <div class="settings-scale-box">
+                <div class="settings-scale-header">
+                    <span>🖼️ Előnézet méret (%)</span>
+                    <div class="settings-scale-controls">
+                        <input
+                            type="number"
+                            id="previewScaleInput"
+                            class="settings-number-input"
+                            min="1"
+                            step="any"
+                            value="100"
+                            aria-label="Előnézet mérete százalékban"
+                            oninput="handleScaleNumberInput('preview', this.value)"
+                            onblur="finalizeScaleNumberInput('preview', this.value)"
+                        >
+                        <span class="settings-scale-value" id="previewScaleLabel">100%</span>
+                    </div>
+                </div>
+                <input type="range" id="previewScaleSlider" class="settings-slider" min="70" max="160" step="5" value="100" oninput="setCardScalePercent('preview', this.value)">
+                <div class="settings-presets" data-target="preview">
+                    <button type="button" class="settings-preset-btn" data-scale="75" onclick="setCardScalePercent('preview', 75)">Kicsi (75%)</button>
+                    <button type="button" class="settings-preset-btn" data-scale="100" onclick="setCardScalePercent('preview', 100)">Alap (100%)</button>
+                    <button type="button" class="settings-preset-btn" data-scale="125" onclick="setCardScalePercent('preview', 125)">Nagy (125%)</button>
+                    <button type="button" class="settings-preset-btn" data-scale="150" onclick="setCardScalePercent('preview', 150)">Óriás (150%)</button>
+                </div>
+            </div>
+
+            <div class="settings-scale-box">
+                <div class="settings-scale-header">
+                    <span>🔍 Megnyitott méret (%)</span>
+                    <div class="settings-scale-controls">
+                        <input
+                            type="number"
+                            id="modalScaleInput"
+                            class="settings-number-input"
+                            min="1"
+                            step="any"
+                            value="100"
+                            aria-label="Megnyitott nézet mérete százalékban"
+                            oninput="handleScaleNumberInput('modal', this.value)"
+                            onblur="finalizeScaleNumberInput('modal', this.value)"
+                        >
+                        <span class="settings-scale-value" id="modalScaleLabel">100%</span>
+                    </div>
+                </div>
+                <input type="range" id="modalScaleSlider" class="settings-slider" min="70" max="160" step="5" value="100" oninput="setCardScalePercent('modal', this.value)">
+                <div class="settings-presets" data-target="modal">
+                    <button type="button" class="settings-preset-btn" data-scale="75" onclick="setCardScalePercent('modal', 75)">Kicsi (75%)</button>
+                    <button type="button" class="settings-preset-btn" data-scale="100" onclick="setCardScalePercent('modal', 100)">Alap (100%)</button>
+                    <button type="button" class="settings-preset-btn" data-scale="125" onclick="setCardScalePercent('modal', 125)">Nagy (125%)</button>
+                    <button type="button" class="settings-preset-btn" data-scale="150" onclick="setCardScalePercent('modal', 150)">Óriás (150%)</button>
+                </div>
+            </div>
+
+            <div class="settings-hint">Tetszőleges pozitív szám megadható (pl. 35, 100, 185, 250). A csúszkák a 70–160% közötti tartományt mutatják.</div>
+
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-close" style="grid-column: span 2;" onclick="closeSettingsModal()">
+                    ✓ Kész
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Draw pile view confirmation modal -->
+    <div id="drawPileConfirmModal" class="modal">
+        <div class="leave-confirm-box">
+            <h2 style="color: #333; margin-bottom: 12px;">🔍 Teljes Húzópakli Megtekintése</h2>
+            <p id="drawPileConfirmText" style="color: #666; margin-bottom: 22px;">Biztosan meg szeretnéd tekinteni a húzópakli tartalmát?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn" style="background: #059669; color: white;" onclick="confirmViewDrawPile()">
+                    Igen, megtekintem
+                </button>
+                <button class="modal-btn modal-btn-close" onclick="cancelViewDrawPile()">
+                    Mégse
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for undo confirmation -->
+    <div id="undoConfirmModal" class="modal">
+        <div class="leave-confirm-box">
+            <h2 style="color: #333; margin-bottom: 12px;">↶ Visszavonás megerősítése</h2>
+            <div id="undoActionSummary" class="undo-detail-box"></div>
+            <img id="undoPreviewImage" class="undo-preview-img" src="" alt="Visszavont kártya" style="display: none;">
+            <p style="color: #666; margin-bottom: 20px;">Biztosan visszavonod ezt a műveletet?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn" style="background: #8b5cf6; color: white;" onclick="confirmUndo()">
+                    Igen, visszavonom
+                </button>
+                <button class="modal-btn modal-btn-close" onclick="cancelUndo()">
+                    Mégse
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal for game end confirmation -->
     <div id="gameEndConfirmModal" class="modal">
         <div class="leave-confirm-box">
             <h2 style="color: #333; margin-bottom: 15px;">🏁 Biztosan vége a játéknak?</h2>
-            <p style="color: #666; margin-bottom: 25px;">Ez törli az összes paklit, kezedben lévő és dobópaklibeli kártyát, a kártyahátlapot, valamint a Képességek résznél feltöltött kártyákat is. Ez a művelet nem vonható vissza.</p>
+            <p style="color: #666; margin-bottom: 25px;">Ez törli az összes paklit, a kezedben, a folyamatos régióban, a dobópakliban és a száműzött kártyák között lévő lapokat, a kártyahátlapot, valamint a Képességek résznél feltöltött kártyákat is. Ez a művelet nem vonható vissza.</p>
             <div class="modal-buttons">
                 <button class="modal-btn modal-btn-discard" onclick="confirmGameEnd()">
                     Igen, törlöm
@@ -706,40 +1319,14 @@
         </div>
     </div>
 
-    <!-- Modal for draw pile viewer -->
-    <div id="drawPileModal" class="modal">
-        <div class="draw-pile-viewer">
-            <div class="draw-pile-viewer-header">
-                <h2>🔍 Húzópakli Tartalma</h2>
-                <span class="close" style="position:static; font-size:30px;" onclick="closeDrawPileModal()">&times;</span>
-            </div>
-            <p id="drawPileModalCount" style="color:#666; margin-bottom:15px; text-align:center;"></p>
-            <div id="drawPileModalCards" class="draw-pile-viewer-cards"></div>
-        </div>
-    </div>
-
-    <!-- Modal for discard pile viewer -->
-    <div id="discardPileModal" class="modal">
-        <div class="draw-pile-viewer">
-            <div class="draw-pile-viewer-header">
-                <h2 style="color:#764ba2;">🔍 Dobópakli Tartalma</h2>
-                <span class="close" style="position:static; font-size:30px;" onclick="closeDiscardPileModal()">&times;</span>
-            </div>
-            <p id="discardPileModalCount" style="color:#666; margin-bottom:15px; text-align:center;"></p>
-            <div id="discardPileModalCards" class="draw-pile-viewer-cards"></div>
-        </div>
-    </div>
-
     <!-- Modal for card preview -->
     <div id="cardModal" class="modal">
         <div class="modal-content">
-            <span class="close" onclick="closeModal()">&times;</span>
+            <span class="close" onclick="safeCloseModal(event)">&times;</span>
             <div class="modal-nav-left" id="modalNavLeft" onclick="navigateCard(-1)">&#10094;</div>
             <div class="modal-nav-right" id="modalNavRight" onclick="navigateCard(1)">&#10095;</div>
-            <img id="modalCardImage" class="modal-card-image" src="" alt="Kártya">
-            <div class="modal-buttons" id="modalButtons">
-                <!-- Buttons will be dynamically inserted here -->
-            </div>
+            <img id="modalCardImage" class="modal-card-image" src="" alt="Kártya" onclick="safeCloseModal(event)" title="Kattints a képre a bezáráshoz">
+            <div class="modal-buttons" id="modalButtons"></div>
         </div>
     </div>
 
@@ -767,28 +1354,428 @@
         let cardBackImage = null;
         let handFlipped = false;
         let abilityCards = [];
+        let previewScalePercent = 100;
+        let modalScalePercent = 100;
+        let pendingDrawPileDeckId = null;
+
+        // Mobil ghost-click (átkattintás) elleni védelem
+        let modalCooldownUntil = 0;
+        const MODAL_COOLDOWN_MS = 450;
+
+        function isModalOnCooldown() {
+            return Date.now() < modalCooldownUntil;
+        }
+
+        function armModalCooldown() {
+            modalCooldownUntil = Date.now() + MODAL_COOLDOWN_MS;
+        }
+
+        function safeCloseModal(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            closeModal();
+        }
 
         const STORAGE_KEY = 'unmatched_deck_manager_state';
+        const BUNDLE_FORMAT = 'unmatched-paklikezelo-bundle';
+        const BUNDLE_VERSION = 3;
+
+        function sanitizeCardScale(value, fallback = 100) {
+            const normalized = typeof value === 'string' ? value.replace(',', '.').trim() : value;
+            const num = Number(normalized);
+            if (!Number.isFinite(num) || num <= 0) {
+                return fallback;
+            }
+            return Math.round(num * 100) / 100;
+        }
+
+        function syncScaleGroupUI(target, percentValue, syncNumberInput = true) {
+            const isModal = target === 'modal';
+            const cssVarName = isModal ? '--modal-card-scale' : '--preview-card-scale';
+            const validScale = sanitizeCardScale(percentValue, 100);
+            document.documentElement.style.setProperty(cssVarName, String(validScale / 100));
+
+            const prefix = isModal ? 'modalScale' : 'previewScale';
+            const label = document.getElementById(`${prefix}Label`);
+            const slider = document.getElementById(`${prefix}Slider`);
+            const numberInput = document.getElementById(`${prefix}Input`);
+
+            const formattedPercent = `${validScale}%`;
+            if (label) label.textContent = formattedPercent;
+            if (slider) {
+                const sliderMin = Number(slider.min) || 70;
+                const sliderMax = Number(slider.max) || 160;
+                slider.value = String(Math.min(sliderMax, Math.max(sliderMin, validScale)));
+            }
+            if (syncNumberInput && numberInput && document.activeElement !== numberInput) {
+                numberInput.value = String(validScale);
+            }
+
+            const presetGroup = document.querySelector(`.settings-presets[data-target="${target}"]`);
+            if (presetGroup) {
+                presetGroup.querySelectorAll('.settings-preset-btn').forEach(btn => {
+                    const presetScale = Number(btn.getAttribute('data-scale'));
+                    btn.classList.toggle('active', presetScale === validScale);
+                });
+            }
+        }
+
+        function applyCardScaleUI(syncNumberInput = true) {
+            previewScalePercent = sanitizeCardScale(previewScalePercent, 100);
+            modalScalePercent = sanitizeCardScale(modalScalePercent, 100);
+            syncScaleGroupUI('preview', previewScalePercent, syncNumberInput);
+            syncScaleGroupUI('modal', modalScalePercent, syncNumberInput);
+        }
+
+        function setCardScalePercent(target, value) {
+            if (target === 'modal') {
+                modalScalePercent = sanitizeCardScale(value, modalScalePercent || 100);
+            } else {
+                previewScalePercent = sanitizeCardScale(value, previewScalePercent || 100);
+            }
+            applyCardScaleUI(true);
+            persistState();
+        }
+
+        function handleScaleNumberInput(target, value) {
+            const normalized = typeof value === 'string' ? value.replace(',', '.').trim() : value;
+            if (normalized === '' || normalized === '.') {
+                return;
+            }
+            const num = Number(normalized);
+            if (!Number.isFinite(num) || num <= 0) {
+                return;
+            }
+            const rounded = Math.round(num * 100) / 100;
+            if (target === 'modal') {
+                modalScalePercent = rounded;
+            } else {
+                previewScalePercent = rounded;
+            }
+            applyCardScaleUI(false);
+            persistState();
+        }
+
+        function finalizeScaleNumberInput(target, value) {
+            if (target === 'modal') {
+                modalScalePercent = sanitizeCardScale(value, modalScalePercent || 100);
+            } else {
+                previewScalePercent = sanitizeCardScale(value, previewScalePercent || 100);
+            }
+            applyCardScaleUI(true);
+            persistState();
+        }
+
+        function requestSettingsOpen() {
+            document.getElementById('settingsEnterConfirmModal').style.display = 'block';
+        }
+
+        function cancelSettingsOpen() {
+            document.getElementById('settingsEnterConfirmModal').style.display = 'none';
+        }
+
+        function confirmSettingsOpen() {
+            document.getElementById('settingsEnterConfirmModal').style.display = 'none';
+            applyCardScaleUI(true);
+            document.getElementById('settingsModal').style.display = 'block';
+        }
+
+        function closeSettingsModal() {
+            const previewInput = document.getElementById('previewScaleInput');
+            const modalInput = document.getElementById('modalScaleInput');
+            if (previewInput) finalizeScaleNumberInput('preview', previewInput.value);
+            if (modalInput) finalizeScaleNumberInput('modal', modalInput.value);
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function toggleAccordion(sectionId, headerEl) {
+            const section = document.getElementById(sectionId);
+            if (!section) return;
+            const isOpen = section.classList.toggle('open');
+            if (headerEl) {
+                headerEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            }
+        }
+
+        function handleAccordionKeydown(event, sectionId, headerEl) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggleAccordion(sectionId, headerEl);
+            }
+        }
+
+        function showStatusMessage(message, type = 'success') {
+            const banner = document.getElementById('status-banner');
+            if (!banner) return;
+            banner.textContent = message;
+            banner.className = `status-banner ${type}`;
+        }
+
+        function normalizeDeck(deck, idx = 0) {
+            return {
+                id: typeof deck.id === 'number' ? deck.id : idx + 1,
+                name: typeof deck.name === 'string' && deck.name.trim() ? deck.name.trim() : `Pakli ${idx + 1}`,
+                drawPile: Array.isArray(deck.drawPile) ? deck.drawPile.filter(img => typeof img === 'string') : [],
+                discardPile: Array.isArray(deck.discardPile) ? deck.discardPile.filter(img => typeof img === 'string') : [],
+                hand: Array.isArray(deck.hand) ? deck.hand.filter(img => typeof img === 'string') : [],
+                ongoingPile: Array.isArray(deck.ongoingPile) ? deck.ongoingPile.filter(img => typeof img === 'string') : [],
+                banishedPile: Array.isArray(deck.banishedPile) ? deck.banishedPile.filter(img => typeof img === 'string') : [],
+                drawPileRevealed: false
+            };
+        }
+
+        function buildSerializableState() {
+            return {
+                previewScalePercent: previewScalePercent,
+                modalScalePercent: modalScalePercent,
+                decks: decks.map((deck, idx) => {
+                    const d = normalizeDeck(deck, idx);
+                    return {
+                        id: d.id,
+                        name: d.name,
+                        drawPile: [...d.drawPile],
+                        discardPile: [...d.discardPile],
+                        hand: [...d.hand],
+                        ongoingPile: [...d.ongoingPile],
+                        banishedPile: [...d.banishedPile]
+                    };
+                }),
+                deckCounter: deckCounter,
+                cardBackImage: cardBackImage || null,
+                handFlipped: Boolean(handFlipped),
+                abilityCards: Array.isArray(abilityCards)
+                    ? abilityCards.map(card => ({
+                        id: card.id ?? (Date.now() + Math.random()),
+                        image: card.image
+                    })).filter(card => typeof card.image === 'string' && card.image.length > 0)
+                    : []
+            };
+        }
 
         function persistState() {
             try {
-                const state = {
-                    decks: decks.map(deck => ({
-                        id: deck.id,
-                        name: deck.name,
-                        drawPile: deck.drawPile || [],
-                        discardPile: deck.discardPile || [],
-                        hand: deck.hand || []
-                    })),
-                    deckCounter: deckCounter,
-                    cardBackImage: cardBackImage,
-                    handFlipped: handFlipped,
-                    abilityCards: abilityCards
-                };
+                const state = buildSerializableState();
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (err) {
                 console.error('Mentési hiba (valószínűleg a tárhely betelt):', err);
+                showStatusMessage('Figyelem: a böngésző helyi tárhelye (localStorage) megtelt, de a .json exportálás továbbra is működik.', 'error');
             }
+        }
+
+        function applyLoadedState(rawState) {
+            if (!rawState || typeof rawState !== 'object') {
+                throw new Error('Érvénytelen fájlformátum.');
+            }
+
+            const legacyScale = rawState.cardScalePercent !== undefined
+                ? sanitizeCardScale(rawState.cardScalePercent, 100)
+                : 100;
+
+            previewScalePercent = rawState.previewScalePercent !== undefined
+                ? sanitizeCardScale(rawState.previewScalePercent, legacyScale)
+                : legacyScale;
+
+            modalScalePercent = rawState.modalScalePercent !== undefined
+                ? sanitizeCardScale(rawState.modalScalePercent, 100)
+                : 100;
+
+            applyCardScaleUI(true);
+
+            const rawDecks = Array.isArray(rawState.decks) ? rawState.decks : [];
+            const normalizedDecks = rawDecks.map((deck, idx) => normalizeDeck(deck, idx));
+
+            const maxDeckId = normalizedDecks.reduce((max, d) => Math.max(max, d.id), 0);
+            decks = normalizedDecks;
+            deckCounter = typeof rawState.deckCounter === 'number' && rawState.deckCounter >= maxDeckId
+                ? rawState.deckCounter
+                : Math.max(maxDeckId, normalizedDecks.length);
+
+            cardBackImage = typeof rawState.cardBackImage === 'string' && rawState.cardBackImage.length > 0
+                ? rawState.cardBackImage
+                : null;
+
+            handFlipped = Boolean(rawState.handFlipped);
+
+            const rawAbilities = Array.isArray(rawState.abilityCards) ? rawState.abilityCards : [];
+            abilityCards = rawAbilities
+                .map((card, i) => {
+                    if (typeof card === 'string') {
+                        return { id: Date.now() + i + Math.random(), image: card };
+                    }
+                    if (card && typeof card.image === 'string' && card.image.length > 0) {
+                        return {
+                            id: card.id ?? (Date.now() + i + Math.random()),
+                            image: card.image
+                        };
+                    }
+                    return null;
+                })
+                .filter(Boolean);
+
+            history = [];
+
+            if (decks.length === 0) {
+                decks.push(createDeck());
+            }
+
+            renderAll();
+            persistState();
+        }
+
+        function syncCardBackUI() {
+            const statusEl = document.getElementById('card-back-status');
+            const previewEl = document.getElementById('card-back-preview');
+            const badgeEl = document.getElementById('card-back-badge');
+
+            if (cardBackImage) {
+                if (badgeEl) badgeEl.textContent = 'Beállítva';
+                statusEl.textContent = '✅ Kártyahátlap feltöltve';
+                previewEl.innerHTML = `
+                    <img src="${cardBackImage}" alt="Kártyahátlap" onclick="showCardBackModal()">
+                    <button class="btn btn-danger" type="button" onclick="deleteCardBack()">
+                        🗑️ Hátlap törlése
+                    </button>
+                `;
+            } else {
+                if (badgeEl) badgeEl.textContent = 'Nincs beállítva';
+                statusEl.textContent = '📤 Kattints vagy húzd ide a kártyahátlap képet';
+                previewEl.innerHTML = '';
+            }
+        }
+
+        function deleteCardBack() {
+            if (!cardBackImage) return;
+            const confirmed = confirm('Biztosan törölni szeretnéd a kártyahátlapot?');
+            if (!confirmed) return;
+
+            cardBackImage = null;
+            if (currentModalCard && currentModalCard.source === 'cardback') {
+                closeModal();
+            }
+            syncCardBackUI();
+            renderHand();
+            persistState();
+            showStatusMessage('A kártyahátlap törölve lett.', 'success');
+        }
+
+        function syncHandFlipButtonUI() {
+            const btnText = document.getElementById('flip-btn-text');
+            if (btnText) {
+                btnText.textContent = handFlipped ? 'Kártyák Visszafordítása' : 'Kártyák Megfordítása';
+            }
+        }
+
+        function exportBundleToFile() {
+            try {
+                const payload = {
+                    format: BUNDLE_FORMAT,
+                    version: BUNDLE_VERSION,
+                    exportedAt: new Date().toISOString(),
+                    data: buildSerializableState()
+                };
+
+                const jsonString = JSON.stringify(payload, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+
+                const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `unmatched-csomag-${timestamp}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                const totalDeckCards = decks.reduce(
+                    (sum, d) =>
+                        sum +
+                        (d.drawPile?.length || 0) +
+                        (d.discardPile?.length || 0) +
+                        (d.hand?.length || 0) +
+                        (d.ongoingPile?.length || 0) +
+                        (d.banishedPile?.length || 0),
+                    0
+                );
+                showStatusMessage(
+                    `Exportálva: ${decks.length} pakli (${totalDeckCards} kártya), ${abilityCards.length} képességkártya${cardBackImage ? ' és hátlap' : ' (hátlap nélkül)'}.`,
+                    'success'
+                );
+            } catch (err) {
+                console.error('Exportálási hiba:', err);
+                showStatusMessage('Hiba történt a fájl exportálásakor.', 'error');
+            }
+        }
+
+        function triggerImportBundle() {
+            const input = document.getElementById('bundle-import-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleImportBundleSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+
+            const hasExistingContent =
+                abilityCards.length > 0 ||
+                Boolean(cardBackImage) ||
+                decks.some(
+                    d =>
+                        (d.drawPile?.length || 0) +
+                        (d.discardPile?.length || 0) +
+                        (d.hand?.length || 0) +
+                        (d.ongoingPile?.length || 0) +
+                        (d.banishedPile?.length || 0) > 0
+                );
+
+            if (hasExistingContent) {
+                const confirmed = confirm(
+                    'A betöltés felülírja a jelenlegi paklikat, a kártyahátlapot és a képességkártyákat. Folytatod?'
+                );
+                if (!confirmed) return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const stateData =
+                        parsed && parsed.format === BUNDLE_FORMAT && parsed.data && typeof parsed.data === 'object'
+                            ? parsed.data
+                            : parsed;
+
+                    applyLoadedState(stateData);
+
+                    const totalDeckCards = decks.reduce(
+                        (sum, d) =>
+                            sum +
+                            (d.drawPile?.length || 0) +
+                            (d.discardPile?.length || 0) +
+                            (d.hand?.length || 0) +
+                            (d.ongoingPile?.length || 0) +
+                            (d.banishedPile?.length || 0),
+                        0
+                    );
+                    showStatusMessage(
+                        `Sikeres importálás: ${decks.length} pakli (${totalDeckCards} kártya), ${abilityCards.length} képességkártya${cardBackImage ? ' és hátlap' : ''}.`,
+                        'success'
+                    );
+                } catch (err) {
+                    console.error('Importálási hiba:', err);
+                    showStatusMessage('Nem sikerült beolvasni a fájlt. Ellenőrizd, hogy érvényes .json csomagfájlról van-e szó.', 'error');
+                }
+            };
+            reader.onerror = () => {
+                showStatusMessage('Hiba történt a fájl olvasása közben.', 'error');
+            };
+            reader.readAsText(file, 'utf-8');
         }
 
         function loadPersistedState() {
@@ -798,17 +1785,21 @@
 
                 const state = JSON.parse(raw);
 
-                decks = (state.decks || []).map(deck => ({
-                    id: deck.id,
-                    name: deck.name,
-                    drawPile: deck.drawPile || [],
-                    discardPile: deck.discardPile || [],
-                    hand: deck.hand || []
-                }));
+                decks = (state.decks || []).map((deck, idx) => normalizeDeck(deck, idx));
                 deckCounter = state.deckCounter || decks.length;
                 cardBackImage = state.cardBackImage || null;
                 handFlipped = state.handFlipped || false;
                 abilityCards = state.abilityCards || [];
+
+                const legacyScale = state.cardScalePercent !== undefined
+                    ? sanitizeCardScale(state.cardScalePercent, 100)
+                    : 100;
+                previewScalePercent = state.previewScalePercent !== undefined
+                    ? sanitizeCardScale(state.previewScalePercent, legacyScale)
+                    : legacyScale;
+                modalScalePercent = state.modalScalePercent !== undefined
+                    ? sanitizeCardScale(state.modalScalePercent, 100)
+                    : 100;
 
                 return true;
             } catch (err) {
@@ -830,7 +1821,7 @@
 
         let leaveModalShowing = false;
         window.history.pushState(null, document.title, location.href);
-        window.addEventListener('popstate', function (e) {
+        window.addEventListener('popstate', function () {
             window.history.pushState(null, document.title, location.href);
             if (!leaveModalShowing) {
                 leaveModalShowing = true;
@@ -865,29 +1856,33 @@
             decks = [];
             cardBackImage = null;
             abilityCards = [];
+            handFlipped = false;
 
             const newDeck = createDeck();
             decks.push(newDeck);
 
-            renderDecks();
-            renderHand();
-            renderAbilityCards();
-
-            document.getElementById('card-back-status').textContent = '📤 Kattints vagy húzd ide a kártyahátlap képet';
-            document.getElementById('card-back-preview').innerHTML = '';
+            renderAll();
+            persistState();
         }
 
-        function saveState() {
-            const state = {
-                decks: decks.map(deck => ({
-                    id: deck.id,
-                    name: deck.name,
-                    drawPile: [...deck.drawPile],
-                    discardPile: [...deck.discardPile],
-                    hand: deck.hand ? [...deck.hand] : []
-                }))
+        function saveState(actionLabel = 'előző állapot', previewImage = null) {
+            const entry = {
+                actionLabel: actionLabel,
+                previewImage: previewImage || null,
+                decks: decks.map((deck, idx) => {
+                    const d = normalizeDeck(deck, idx);
+                    return {
+                        id: d.id,
+                        name: d.name,
+                        drawPile: [...d.drawPile],
+                        discardPile: [...d.discardPile],
+                        hand: [...d.hand],
+                        ongoingPile: [...d.ongoingPile],
+                        banishedPile: [...d.banishedPile]
+                    };
+                })
             };
-            history.push(state);
+            history.push(entry);
             if (history.length > MAX_HISTORY) {
                 history.shift();
             }
@@ -898,16 +1893,43 @@
                 alert('Nincs mit visszavonni!');
                 return;
             }
-            const previousState = history.pop();
-            decks = previousState.decks.map(deck => ({
-                id: deck.id,
-                name: deck.name,
-                drawPile: [...deck.drawPile],
-                discardPile: [...deck.discardPile],
-                hand: deck.hand ? [...deck.hand] : []
-            }));
-            renderDecks();
-            renderHand();
+
+            const lastEntry = history[history.length - 1];
+            const label = (lastEntry && typeof lastEntry.actionLabel === 'string')
+                ? lastEntry.actionLabel
+                : 'előző állapot';
+            const previewImg = lastEntry && lastEntry.previewImage ? lastEntry.previewImage : null;
+
+            const summaryEl = document.getElementById('undoActionSummary');
+            const previewEl = document.getElementById('undoPreviewImage');
+
+            summaryEl.textContent = `Művelet: ${label}`;
+
+            if (previewImg) {
+                previewEl.src = previewImg;
+                previewEl.style.display = 'block';
+            } else {
+                previewEl.src = '';
+                previewEl.style.display = 'none';
+            }
+
+            document.getElementById('undoConfirmModal').style.display = 'block';
+        }
+
+        function cancelUndo() {
+            document.getElementById('undoConfirmModal').style.display = 'none';
+        }
+
+        function confirmUndo() {
+            document.getElementById('undoConfirmModal').style.display = 'none';
+            if (history.length === 0) return;
+
+            const previousEntry = history.pop();
+            const previousDecks = Array.isArray(previousEntry) ? previousEntry : previousEntry.decks;
+            decks = previousDecks.map((deck, idx) => normalizeDeck(deck, idx));
+            renderAll();
+            persistState();
+            showStatusMessage(`Visszavonva: ${previousEntry.actionLabel || 'előző állapot'}.`, 'success');
         }
 
         function createDeck() {
@@ -915,8 +1937,56 @@
                 id: ++deckCounter,
                 name: `Pakli ${deckCounter}`,
                 drawPile: [],
-                discardPile: []
+                discardPile: [],
+                hand: [],
+                ongoingPile: [],
+                banishedPile: [],
+                drawPileRevealed: false
             };
+        }
+
+        function renderAll() {
+            applyCardScaleUI(true);
+            renderDrawPilesContainer();
+            renderDecks();
+            renderHand();
+            renderOngoingZone();
+            renderDiscardZone();
+            renderBanishedZone();
+            renderAbilityCards();
+            syncCardBackUI();
+            syncHandFlipButtonUI();
+        }
+
+        function renderDrawPilesContainer() {
+            const drawPilesContainer = document.getElementById('draw-piles-container');
+            if (!drawPilesContainer) return;
+            drawPilesContainer.innerHTML = '';
+
+            decks.forEach(deck => {
+                const section = document.createElement('div');
+                section.className = `zone-section draw-pile-section accordion-section ${deck.drawPileRevealed ? 'open' : ''}`;
+                section.id = `draw-pile-section-${deck.id}`;
+                const labelText = decks.length > 1 ? `🃏 HÚZÓPAKLI (${deck.name})` : '🃏 HÚZÓPAKLI';
+                section.innerHTML = `
+                    <div class="section-title accordion-header" role="button" tabindex="0" aria-expanded="${deck.drawPileRevealed ? 'true' : 'false'}" onclick="handleDrawPileAccordionClick(event, ${deck.id}, this)" onkeydown="handleDrawPileAccordionKeydown(event, ${deck.id}, this)">
+                        <span>${labelText}</span>
+                        <div class="accordion-meta">
+                            <span class="zone-badge" id="draw-zone-badge-${deck.id}">${deck.drawPile.length} kártya · ${deck.drawPileRevealed ? 'Feloldva' : 'Zárolva'}</span>
+                            <span class="accordion-chevron" aria-hidden="true">▾</span>
+                        </div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="draw-pile-toolbar">
+                            <span>Kattints egy lapra a kezeléshez, vagy léptess nyíllal / csúsztatással.</span>
+                            <button class="btn btn-danger" style="margin:0; padding:6px 12px; font-size:0.85em;" type="button" onclick="lockDrawPile(${deck.id})">🔒 Elrejtés / Zárolás</button>
+                        </div>
+                        <div class="zone-cards-display" id="draw-pile-cards-${deck.id}"></div>
+                    </div>
+                `;
+                drawPilesContainer.appendChild(section);
+                renderDrawPileZone(deck);
+            });
         }
 
         function renderDecks() {
@@ -927,12 +1997,12 @@
                 const deckDiv = document.createElement('div');
                 deckDiv.className = 'deck-container';
                 deckDiv.innerHTML = `
-                    <div class="upload-area" onclick="document.getElementById('file-input-${deck.id}').click()" 
-                         ondragover="handleDragOver(event)" 
+                    <div class="upload-area" onclick="document.getElementById('file-input-${deck.id}').click()"
+                         ondragover="handleDragOver(event)"
                          ondragleave="handleDragLeave(event)"
                          ondrop="handleDrop(event, ${deck.id})">
                         📤 Kattints vagy húzd ide a kártyaképeket
-                        <input type="file" id="file-input-${deck.id}" multiple accept="image/*" 
+                        <input type="file" id="file-input-${deck.id}" multiple accept="image/*"
                                onchange="handleFileSelect(event, ${deck.id})">
                     </div>
 
@@ -940,9 +2010,8 @@
                         <button class="btn btn-primary" onclick="shuffleDrawPile(${deck.id})">🔀 Húzópakli Keverése</button>
                         <button class="btn" style="background: #06b6d4; color: white;" onclick="revealTopCard(${deck.id})">👁️ Felső Kártya Felfedése</button>
                         <button class="btn" style="background: #0891b2; color: white;" onclick="revealBottomCard(${deck.id})">👁️ Alsó Kártya Felfedése</button>
-                        <button class="btn" style="background: #059669; color: white;" onclick="viewDrawPile(${deck.id})">🔍 Húzópakli Megtekintése</button>
-                        <button class="btn" style="background: #764ba2; color: white;" onclick="viewDiscardPile(${deck.id})">🔍 Dobópakli Megtekintése</button>
-                        <button class="btn btn-success" onclick="drawCard(${deck.id})">🎴 Kártya Húzása</button>
+                        <button class="btn" style="background: #059669; color: white;" onclick="requestViewDrawPile(${deck.id})">🔍 Teljes Húzópakli Megtekintése</button>
+                        <button class="btn btn-success btn-draw-hero" onclick="drawCard(${deck.id})">🎴 Kártya Húzása</button>
                     </div>
 
                     <div class="controls">
@@ -967,52 +2036,207 @@
             });
         }
 
-        function renderDeck(deck) {
-            updateStats(deck);
-            persistState();
-        }
-
-        function viewDiscardPile(deckId) {
+        function handleDrawPileAccordionClick(event, deckId, headerEl) {
             const deck = decks.find(d => d.id === deckId);
-            if (!deck || deck.discardPile.length === 0) {
-                alert('Nincs kártya a dobópakliban!');
+            if (!deck) return;
+
+            if (deck.drawPileRevealed) {
+                deck.drawPileRevealed = false;
+                renderDrawPileZone(deck);
                 return;
             }
-            renderDiscardPileModal(deck);
-            document.getElementById('discardPileModal').style.display = 'block';
+
+            if (deck.drawPile.length === 0) {
+                alert('Nincs kártya a húzópakliban!');
+                return;
+            }
+
+            pendingDrawPileDeckId = deckId;
+            document.getElementById('drawPileConfirmText').textContent =
+                `Biztosan meg szeretnéd tekinteni a teljes húzópaklit (${deck.drawPile.length} lap)?`;
+            document.getElementById('drawPileConfirmModal').style.display = 'block';
         }
 
-        function renderDiscardPileModal(deck) {
-            const count = deck.discardPile.length;
-            document.getElementById('discardPileModalCount').textContent = `${count} kártya — kattints egyre a kezeléshez`;
+        function handleDrawPileAccordionKeydown(event, deckId, headerEl) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                handleDrawPileAccordionClick(event, deckId, headerEl);
+            }
+        }
 
-            const container = document.getElementById('discardPileModalCards');
+        function lockDrawPile(deckId) {
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck) return;
+            deck.drawPileRevealed = false;
+            renderDrawPileZone(deck);
+        }
+
+        function renderDrawPileZone(deck) {
+            const section = document.getElementById(`draw-pile-section-${deck.id}`);
+            const header = section ? section.querySelector('.accordion-header') : null;
+            const badge = document.getElementById(`draw-zone-badge-${deck.id}`);
+            const container = document.getElementById(`draw-pile-cards-${deck.id}`);
+
+            if (section) {
+                section.classList.toggle('open', Boolean(deck.drawPileRevealed));
+            }
+            if (header) {
+                header.setAttribute('aria-expanded', deck.drawPileRevealed ? 'true' : 'false');
+            }
+            if (badge) {
+                badge.textContent = `${deck.drawPile.length} kártya · ${deck.drawPileRevealed ? 'Feloldva' : 'Zárolva'}`;
+            }
+            if (!container) return;
+
+            if (!deck.drawPileRevealed) {
+                container.innerHTML = '<div class="empty-message">A húzópakli tartalma zárolva van — a megnyitáshoz kattints a fejlécre és hagyd jóvá.</div>';
+                return;
+            }
+
+            if (deck.drawPile.length === 0) {
+                container.innerHTML = '<div class="empty-message">Nincs kártya a húzópakliban</div>';
+                return;
+            }
+
             container.innerHTML = '';
-
-            deck.discardPile.forEach((cardImg, index) => {
+            deck.drawPile.forEach((cardImg, index) => {
                 const cardDiv = document.createElement('div');
-                cardDiv.className = 'draw-pile-viewer-card';
+                cardDiv.className = 'zone-card';
                 cardDiv.innerHTML = `
-                    <img src="${cardImg}" alt="Kártya">
-                    <div class="draw-pile-card-index">${index + 1}. lap</div>
+                    <img src="${cardImg}" alt="Húzópakli kártya">
+                    <div class="zone-card-index">${index + 1}. lap</div>
                 `;
-                cardDiv.onclick = () => {
-                    closeDiscardPileModal();
-                    showDiscardCardModal(deck.id, index, cardImg, true);
+                cardDiv.onclick = (e) => {
+                    e.stopPropagation();
+                    if (isModalOnCooldown()) return;
+                    showDrawPileCardModal(deck.id, index, cardImg);
                 };
                 container.appendChild(cardDiv);
             });
         }
 
-        function closeDiscardPileModal() {
-            document.getElementById('discardPileModal').style.display = 'none';
+        function renderDeck(deck) {
+            updateStats(deck);
+            renderDrawPileZone(deck);
+            renderDiscardZone();
+            persistState();
+        }
+
+        function renderOngoingZone() {
+            const container = document.getElementById('ongoing-cards');
+            const countEl = document.getElementById('ongoing-count');
+            const items = [];
+
+            decks.forEach(deck => {
+                if (Array.isArray(deck.ongoingPile)) {
+                    deck.ongoingPile.forEach((cardImg, index) => {
+                        items.push({ deckId: deck.id, index, cardImg });
+                    });
+                }
+            });
+
+            if (countEl) {
+                countEl.textContent = `${items.length} kártya`;
+            }
+
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-message">Nincs kártya a Folyamatos régióban</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            items.forEach(({ deckId, index, cardImg }) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'zone-card';
+                cardDiv.innerHTML = `<img src="${cardImg}" alt="Folyamatos kártya">`;
+                cardDiv.onclick = (e) => {
+                    e.stopPropagation();
+                    if (isModalOnCooldown()) return;
+                    showOngoingCardModal(deckId, index, cardImg);
+                };
+                container.appendChild(cardDiv);
+            });
+        }
+
+        function renderDiscardZone() {
+            const container = document.getElementById('discard-cards');
+            const countEl = document.getElementById('discard-zone-count');
+            if (!container) return;
+
+            const items = [];
+            decks.forEach(deck => {
+                if (Array.isArray(deck.discardPile)) {
+                    deck.discardPile.forEach((cardImg, index) => {
+                        items.push({ deckId: deck.id, index, cardImg });
+                    });
+                }
+            });
+
+            if (countEl) {
+                countEl.textContent = `${items.length} kártya`;
+            }
+
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-message">Nincs kártya a dobópakliban</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            items.forEach(({ deckId, index, cardImg }) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'zone-card';
+                cardDiv.innerHTML = `<img src="${cardImg}" alt="Dobópakli kártya">`;
+                cardDiv.onclick = (e) => {
+                    e.stopPropagation();
+                    if (isModalOnCooldown()) return;
+                    showDiscardCardModal(deckId, index, cardImg);
+                };
+                container.appendChild(cardDiv);
+            });
+        }
+
+        function renderBanishedZone() {
+            const container = document.getElementById('banished-cards');
+            const countEl = document.getElementById('banished-count');
+            const items = [];
+
+            decks.forEach(deck => {
+                if (Array.isArray(deck.banishedPile)) {
+                    deck.banishedPile.forEach((cardImg, index) => {
+                        items.push({ deckId: deck.id, index, cardImg });
+                    });
+                }
+            });
+
+            if (countEl) {
+                countEl.textContent = `${items.length} kártya`;
+            }
+
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-message">Nincs száműzött kártya</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            items.forEach(({ deckId, index, cardImg }) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'zone-card';
+                cardDiv.innerHTML = `<img src="${cardImg}" alt="Száműzött kártya">`;
+                cardDiv.onclick = (e) => {
+                    e.stopPropagation();
+                    if (isModalOnCooldown()) return;
+                    showBanishedCardModal(deckId, index, cardImg);
+                };
+                container.appendChild(cardDiv);
+            });
         }
 
         function renderHand() {
             persistState();
             const handDiv = document.getElementById('hand');
+            const countBadge = document.getElementById('hand-count-badge');
             const allCards = [];
-            
+
             decks.forEach(deck => {
                 if (deck.hand) {
                     deck.hand.forEach(card => {
@@ -1020,6 +2244,10 @@
                     });
                 }
             });
+
+            if (countBadge) {
+                countBadge.textContent = `${allCards.length} lap`;
+            }
 
             if (allCards.length === 0) {
                 handDiv.innerHTML = '<div class="empty-message">Nincs kártya a kezedben</div>';
@@ -1030,7 +2258,7 @@
             allCards.forEach(({ deckId, cardImg }) => {
                 const card = document.createElement('div');
                 card.className = 'card card-in-hand';
-                
+
                 if (handFlipped) {
                     card.classList.add('card-flipped');
                     if (cardBackImage) {
@@ -1041,23 +2269,26 @@
                 } else {
                     card.innerHTML = `<img src="${cardImg}" alt="Kártya">`;
                 }
-                
-                card.onclick = () => showCardModal(deckId, cardImg);
+
+                card.onclick = (e) => {
+                    e.stopPropagation();
+                    if (isModalOnCooldown()) return;
+                    showCardModal(deckId, cardImg);
+                };
                 handDiv.appendChild(card);
             });
         }
 
         function toggleHandFlip() {
             handFlipped = !handFlipped;
-            const btnText = document.getElementById('flip-btn-text');
-            btnText.textContent = handFlipped ? 'Kártyák Visszafordítása' : 'Kártyák Megfordítása';
+            syncHandFlipButtonUI();
             renderHand();
             persistState();
         }
 
         let currentModalCard = null;
-        let currentHandIndex = -1;
-        let handCards = [];
+        let modalNavList = [];
+        let modalNavIndex = -1;
         let modalCardFlipped = false;
 
         function getCardBackSvg() {
@@ -1066,6 +2297,7 @@
 
         function updateModalImageSrc() {
             const modalImage = document.getElementById('modalCardImage');
+            if (!currentModalCard) return;
             if (modalCardFlipped) {
                 modalImage.src = cardBackImage || getCardBackSvg();
             } else {
@@ -1073,29 +2305,14 @@
             }
         }
 
-        function showCardModal(deckId, cardImg) {
-            handCards = [];
-            decks.forEach(deck => {
-                if (deck.hand) {
-                    deck.hand.forEach(card => {
-                        handCards.push({ deckId: deck.id, cardImg: card });
-                    });
-                }
-            });
-
-            currentHandIndex = handCards.findIndex(c => c.deckId === deckId && c.cardImg === cardImg);
-            currentModalCard = { deckId, cardImg, source: 'hand' };
-            
-            modalCardFlipped = handFlipped;
-            updateModalImageSrc();
-            
+        function renderHandModalButtons() {
             const buttonsDiv = document.getElementById('modalButtons');
             buttonsDiv.innerHTML = `
                 <button class="modal-btn" style="background: #ec4899; color: white;" onclick="flipModalCard()">
                     🔄 Kártya Megfordítása
                 </button>
-                <button class="modal-btn modal-btn-close" onclick="closeModal()">
-                    ↩️ Vissza a Kézbe
+                <button class="modal-btn" style="background: #ea580c; color: white;" onclick="moveHandToOngoing()">
+                    🔁 Folyamatosba Rakom
                 </button>
                 <button class="modal-btn modal-btn-discard" onclick="discardModalCard()">
                     🗂️ Dobópaklira Rakom
@@ -1109,10 +2326,255 @@
                 <button class="modal-btn" style="background: #8b5cf6; color: white;" onclick="shuffleHandToDrawRandom()">
                     🔀 Húzópakliba Keverem
                 </button>
+                <button class="modal-btn modal-btn-banish" onclick="moveHandToBanished()">
+                    🚫 Száműzés
+                </button>
+                <button class="modal-btn modal-btn-close" onclick="safeCloseModal(event)">
+                    ↩️ Vissza a Kézbe
+                </button>
             `;
-            
+        }
+
+        function showCardModal(deckId, cardImg) {
+            modalNavList = [];
+            decks.forEach(deck => {
+                if (deck.hand) {
+                    deck.hand.forEach(card => {
+                        modalNavList.push({ deckId: deck.id, cardImg: card, source: 'hand' });
+                    });
+                }
+            });
+
+            modalNavIndex = modalNavList.findIndex(c => c.deckId === deckId && c.cardImg === cardImg);
+            currentModalCard = { deckId, cardImg, source: 'hand' };
+
+            modalCardFlipped = handFlipped;
+            updateModalImageSrc();
+            renderHandModalButtons();
             updateNavigationArrows();
             document.getElementById('cardModal').style.display = 'block';
+        }
+
+        function moveHandToOngoing() {
+            if (!currentModalCard || currentModalCard.source !== 'hand') return;
+            const { deckId, cardImg } = currentModalCard;
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck || !deck.hand) return;
+
+            const cardIndex = deck.hand.indexOf(cardImg);
+            if (cardIndex > -1) {
+                saveState('kéz → folyamatos', cardImg);
+                deck.hand.splice(cardIndex, 1);
+                if (!deck.ongoingPile) deck.ongoingPile = [];
+                deck.ongoingPile.push(cardImg);
+                renderDeck(deck);
+                renderHand();
+                renderOngoingZone();
+            }
+            closeModal();
+        }
+
+        function moveHandToBanished() {
+            if (!currentModalCard || currentModalCard.source !== 'hand') return;
+            const { deckId, cardImg } = currentModalCard;
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck || !deck.hand) return;
+
+            const cardIndex = deck.hand.indexOf(cardImg);
+            if (cardIndex > -1) {
+                saveState('kéz → száműzés', cardImg);
+                deck.hand.splice(cardIndex, 1);
+                if (!deck.banishedPile) deck.banishedPile = [];
+                deck.banishedPile.push(cardImg);
+                renderDeck(deck);
+                renderHand();
+                renderBanishedZone();
+            }
+            closeModal();
+        }
+
+        function renderOngoingModalButtons() {
+            const buttonsDiv = document.getElementById('modalButtons');
+            buttonsDiv.innerHTML = `
+                <button class="modal-btn modal-btn-discard" onclick="moveOngoingToDiscard()">
+                    🗂️ Dobópaklira Rakom
+                </button>
+                <button class="modal-btn" style="background: #f59e0b; color: white;" onclick="moveOngoingToDraw('top')">
+                    🔝 Húzópakli Tetejére
+                </button>
+                <button class="modal-btn" style="background: #d97706; color: white;" onclick="moveOngoingToDraw('bottom')">
+                    ⏬ Húzópakli Aljára
+                </button>
+                <button class="modal-btn" style="background: #8b5cf6; color: white;" onclick="moveOngoingToDraw('random')">
+                    🔀 Húzópakliba Keverem
+                </button>
+                <button class="modal-btn modal-btn-banish" onclick="moveOngoingToBanished()">
+                    🚫 Száműzés
+                </button>
+                <button class="modal-btn modal-btn-close" onclick="safeCloseModal(event)">
+                    ↩️ Marad a Folyamatosban
+                </button>
+            `;
+        }
+
+        function showOngoingCardModal(deckId, cardIndex, cardImg) {
+            modalNavList = [];
+            decks.forEach(deck => {
+                if (Array.isArray(deck.ongoingPile)) {
+                    deck.ongoingPile.forEach((img, idx) => {
+                        modalNavList.push({ deckId: deck.id, cardIndex: idx, cardImg: img, source: 'ongoing' });
+                    });
+                }
+            });
+            modalNavIndex = modalNavList.findIndex(c => c.deckId === deckId && c.cardIndex === cardIndex);
+            if (modalNavIndex < 0) modalNavIndex = 0;
+
+            currentModalCard = { deckId, cardIndex, cardImg, source: 'ongoing' };
+            modalCardFlipped = false;
+            document.getElementById('modalCardImage').src = cardImg;
+            renderOngoingModalButtons();
+            updateNavigationArrows();
+            document.getElementById('cardModal').style.display = 'block';
+        }
+
+        function moveOngoingToDiscard() {
+            if (!currentModalCard || currentModalCard.source !== 'ongoing') return;
+            const { deckId, cardIndex } = currentModalCard;
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck || !deck.ongoingPile) return;
+
+            const card = deck.ongoingPile[cardIndex];
+            if (card) {
+                saveState('folyamatos → dobópakli', card);
+                deck.ongoingPile.splice(cardIndex, 1);
+                deck.discardPile.push(card);
+                renderDeck(deck);
+                renderOngoingZone();
+            }
+            closeModal();
+        }
+
+        function moveOngoingToDraw(position = 'random') {
+            if (!currentModalCard || currentModalCard.source !== 'ongoing') return;
+            const { deckId, cardIndex } = currentModalCard;
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck || !deck.ongoingPile) return;
+
+            const card = deck.ongoingPile[cardIndex];
+            if (card) {
+                const posLabel = position === 'top' ? 'tetejére' : position === 'bottom' ? 'aljára' : 'véletlenszerűen';
+                saveState(`folyamatos → húzópakli (${posLabel})`, card);
+                deck.ongoingPile.splice(cardIndex, 1);
+                if (position === 'top') {
+                    deck.drawPile.unshift(card);
+                } else if (position === 'bottom') {
+                    deck.drawPile.push(card);
+                } else {
+                    const randomPos = Math.floor(Math.random() * (deck.drawPile.length + 1));
+                    deck.drawPile.splice(randomPos, 0, card);
+                }
+                renderDeck(deck);
+                renderOngoingZone();
+            }
+            closeModal();
+        }
+
+        function moveOngoingToBanished() {
+            if (!currentModalCard || currentModalCard.source !== 'ongoing') return;
+            const { deckId, cardIndex } = currentModalCard;
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck || !deck.ongoingPile) return;
+
+            const card = deck.ongoingPile[cardIndex];
+            if (card) {
+                saveState('folyamatos → száműzés', card);
+                deck.ongoingPile.splice(cardIndex, 1);
+                if (!deck.banishedPile) deck.banishedPile = [];
+                deck.banishedPile.push(card);
+                renderDeck(deck);
+                renderOngoingZone();
+                renderBanishedZone();
+            }
+            closeModal();
+        }
+
+        function renderBanishedModalButtons() {
+            const buttonsDiv = document.getElementById('modalButtons');
+            buttonsDiv.innerHTML = `
+                <button class="modal-btn" style="background: #10b981; color: white;" onclick="restoreBanishedWithConfirm('hand')">
+                    🤚 Kézbe (jóváhagyással)
+                </button>
+                <button class="modal-btn" style="background: #f59e0b; color: white;" onclick="restoreBanishedWithConfirm('draw')">
+                    🎴 Húzópakliba (jóváhagyással)
+                </button>
+                <button class="modal-btn modal-btn-discard" onclick="restoreBanishedWithConfirm('discard')">
+                    🗂️ Dobópakliba (jóváhagyással)
+                </button>
+                <button class="modal-btn modal-btn-close" onclick="safeCloseModal(event)">
+                    ✕ Bezárás
+                </button>
+            `;
+        }
+
+        function showBanishedCardModal(deckId, cardIndex, cardImg) {
+            modalNavList = [];
+            decks.forEach(deck => {
+                if (Array.isArray(deck.banishedPile)) {
+                    deck.banishedPile.forEach((img, idx) => {
+                        modalNavList.push({ deckId: deck.id, cardIndex: idx, cardImg: img, source: 'banished' });
+                    });
+                }
+            });
+            modalNavIndex = modalNavList.findIndex(c => c.deckId === deckId && c.cardIndex === cardIndex);
+            if (modalNavIndex < 0) modalNavIndex = 0;
+
+            currentModalCard = { deckId, cardIndex, cardImg, source: 'banished' };
+            modalCardFlipped = false;
+            document.getElementById('modalCardImage').src = cardImg;
+            renderBanishedModalButtons();
+            updateNavigationArrows();
+            document.getElementById('cardModal').style.display = 'block';
+        }
+
+        function restoreBanishedWithConfirm(target) {
+            if (!currentModalCard || currentModalCard.source !== 'banished') return;
+            const targetLabels = {
+                hand: 'a kezedbe',
+                draw: 'a húzópakliba (véletlenszerűen)',
+                discard: 'a dobópakliba'
+            };
+            const confirmed = confirm(
+                `A száműzött kártyák alapból nem kerülhetnek vissza. Biztosan visszahozod ${targetLabels[target] || 'a játékba'}?`
+            );
+            if (!confirmed) return;
+
+            const { deckId, cardIndex } = currentModalCard;
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck || !deck.banishedPile) return;
+
+            const card = deck.banishedPile[cardIndex];
+            if (card) {
+                const undoLabel = target === 'hand'
+                    ? 'száműzés → kéz'
+                    : target === 'discard'
+                        ? 'száműzés → dobópakli'
+                        : 'száműzés → húzópakli';
+                saveState(undoLabel, card);
+                deck.banishedPile.splice(cardIndex, 1);
+                if (target === 'hand') {
+                    if (!deck.hand) deck.hand = [];
+                    deck.hand.push(card);
+                    renderHand();
+                } else if (target === 'discard') {
+                    deck.discardPile.push(card);
+                } else {
+                    const randomPos = Math.floor(Math.random() * (deck.drawPile.length + 1));
+                    deck.drawPile.splice(randomPos, 0, card);
+                }
+                renderDeck(deck);
+                renderBanishedZone();
+            }
+            closeModal();
         }
 
         function flipModalCard() {
@@ -1124,10 +2586,10 @@
         function updateNavigationArrows() {
             const leftArrow = document.getElementById('modalNavLeft');
             const rightArrow = document.getElementById('modalNavRight');
-            
-            if (currentModalCard && currentModalCard.source === 'hand') {
-                leftArrow.classList.toggle('hidden', currentHandIndex <= 0);
-                rightArrow.classList.toggle('hidden', currentHandIndex >= handCards.length - 1);
+
+            if (modalNavList.length > 1 && modalNavIndex >= 0) {
+                leftArrow.classList.toggle('hidden', modalNavIndex <= 0);
+                rightArrow.classList.toggle('hidden', modalNavIndex >= modalNavList.length - 1);
             } else {
                 leftArrow.classList.add('hidden');
                 rightArrow.classList.add('hidden');
@@ -1135,27 +2597,32 @@
         }
 
         function navigateCard(direction) {
-            if (!currentModalCard || currentModalCard.source !== 'hand') return;
-            
-            const newIndex = currentHandIndex + direction;
-            if (newIndex < 0 || newIndex >= handCards.length) return;
-            
-            currentHandIndex = newIndex;
-            const { deckId, cardImg } = handCards[currentHandIndex];
-            
-            currentModalCard = { deckId, cardImg, source: 'hand' };
-            updateModalImageSrc();
+            if (modalNavList.length <= 1 || modalNavIndex < 0) return;
+
+            const newIndex = modalNavIndex + direction;
+            if (newIndex < 0 || newIndex >= modalNavList.length) return;
+
+            modalNavIndex = newIndex;
+            const nextItem = modalNavList[modalNavIndex];
+            currentModalCard = { ...nextItem };
+
+            if (currentModalCard.source === 'hand') {
+                modalCardFlipped = handFlipped;
+                updateModalImageSrc();
+                renderHandModalButtons();
+            } else {
+                modalCardFlipped = false;
+                document.getElementById('modalCardImage').src = currentModalCard.cardImg;
+                if (currentModalCard.source === 'drawpile') renderDrawPileModalButtons();
+                else if (currentModalCard.source === 'discard') renderDiscardModalButtons();
+                else if (currentModalCard.source === 'ongoing') renderOngoingModalButtons();
+                else if (currentModalCard.source === 'banished') renderBanishedModalButtons();
+                else if (currentModalCard.source === 'ability') renderAbilityModalButtons();
+            }
             updateNavigationArrows();
         }
 
-        function showDiscardCardModal(deckId, cardIndex, cardImg, fromViewer = false) {
-            currentModalCard = { deckId, cardIndex, cardImg, source: 'discard', fromViewer };
-            document.getElementById('modalCardImage').src = cardImg;
-            
-            const backBtn = fromViewer
-                ? `<button class="modal-btn modal-btn-close" onclick="backToDiscardPileViewer()">↩️ Vissza a Listához</button>`
-                : `<button class="modal-btn modal-btn-close" onclick="closeModal()">↩️ Marad a Dobópakliban</button>`;
-
+        function renderDiscardModalButtons() {
             const buttonsDiv = document.getElementById('modalButtons');
             buttonsDiv.innerHTML = `
                 <button class="modal-btn" style="background: #10b981; color: white;" onclick="moveDiscardToHand()">
@@ -1170,38 +2637,84 @@
                 <button class="modal-btn" style="background: #8b5cf6; color: white;" onclick="shuffleDiscardBackToDraw('random')">
                     🔀 Húzópakliba Keverem
                 </button>
-                ${backBtn}
+                <button class="modal-btn modal-btn-banish" onclick="moveDiscardToBanished()">
+                    🚫 Száműzés
+                </button>
+                <button class="modal-btn modal-btn-close" onclick="safeCloseModal(event)">
+                    ↩️ Marad a Dobópakliban
+                </button>
             `;
+        }
 
-            document.getElementById('modalNavLeft').classList.add('hidden');
-            document.getElementById('modalNavRight').classList.add('hidden');
+        function showDiscardCardModal(deckId, cardIndex, cardImg) {
+            modalNavList = [];
+            decks.forEach(deck => {
+                if (Array.isArray(deck.discardPile)) {
+                    deck.discardPile.forEach((img, idx) => {
+                        modalNavList.push({ deckId: deck.id, cardIndex: idx, cardImg: img, source: 'discard' });
+                    });
+                }
+            });
+            modalNavIndex = modalNavList.findIndex(c => c.deckId === deckId && c.cardIndex === cardIndex);
+            if (modalNavIndex < 0) modalNavIndex = 0;
+
+            currentModalCard = { deckId, cardIndex, cardImg, source: 'discard' };
+            modalCardFlipped = false;
+            document.getElementById('modalCardImage').src = cardImg;
+            renderDiscardModalButtons();
+            updateNavigationArrows();
             document.getElementById('cardModal').style.display = 'block';
         }
 
-        function backToDiscardPileViewer() {
-            const { deckId } = currentModalCard;
+        function moveDiscardToBanished() {
+            if (!currentModalCard || currentModalCard.source !== 'discard') return;
+
+            const { deckId, cardIndex } = currentModalCard;
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck) return;
+
+            const card = deck.discardPile[cardIndex];
+            if (card) {
+                saveState('dobópakli → száműzés', card);
+                deck.discardPile.splice(cardIndex, 1);
+                if (!deck.banishedPile) deck.banishedPile = [];
+                deck.banishedPile.push(card);
+                renderDeck(deck);
+                renderBanishedZone();
+            }
+
             closeModal();
-            viewDiscardPile(deckId);
         }
 
         function closeModal() {
+            armModalCooldown();
             document.getElementById('cardModal').style.display = 'none';
             currentModalCard = null;
-            currentHandIndex = -1;
-            handCards = [];
+            modalNavList = [];
+            modalNavIndex = -1;
             modalCardFlipped = false;
+        }
+
+        function closeAllModals() {
+            closeModal();
+            cancelViewDrawPile();
+            cancelSettingsOpen();
+            closeSettingsModal();
+            cancelUndo();
+            cancelGameEnd();
+            cancelLeave();
         }
 
         function discardModalCard() {
             if (!currentModalCard || currentModalCard.source !== 'hand') return;
-            
+
             const { deckId, cardImg } = currentModalCard;
             const deck = decks.find(d => d.id === deckId);
             if (!deck || !deck.hand) return;
 
             const cardIndex = deck.hand.indexOf(cardImg);
             if (cardIndex > -1) {
-                saveState();
+                saveState('kéz → dobópakli', cardImg);
                 deck.hand.splice(cardIndex, 1);
                 deck.discardPile.push(cardImg);
                 renderDeck(deck);
@@ -1213,16 +2726,17 @@
 
         function shuffleHandBackToDraw(position = 'random') {
             if (!currentModalCard || currentModalCard.source !== 'hand') return;
-            
+
             const { deckId, cardImg } = currentModalCard;
             const deck = decks.find(d => d.id === deckId);
             if (!deck || !deck.hand) return;
 
             const cardIndex = deck.hand.indexOf(cardImg);
             if (cardIndex > -1) {
-                saveState();
+                const posLabel = position === 'top' ? 'tetejére' : position === 'bottom' ? 'aljára' : 'véletlenszerűen';
+                saveState(`kéz → húzópakli (${posLabel})`, cardImg);
                 deck.hand.splice(cardIndex, 1);
-                
+
                 if (position === 'top') {
                     deck.drawPile.unshift(cardImg);
                 } else if (position === 'bottom') {
@@ -1231,7 +2745,7 @@
                     const randomPosition = Math.floor(Math.random() * (deck.drawPile.length + 1));
                     deck.drawPile.splice(randomPosition, 0, cardImg);
                 }
-                
+
                 renderDeck(deck);
                 renderHand();
             }
@@ -1245,14 +2759,15 @@
 
         function moveDiscardToHand() {
             if (!currentModalCard || currentModalCard.source !== 'discard') return;
-            
+
             const { deckId, cardIndex } = currentModalCard;
             const deck = decks.find(d => d.id === deckId);
             if (!deck) return;
 
-            saveState();
-            const card = deck.discardPile.splice(cardIndex, 1)[0];
+            const card = deck.discardPile[cardIndex];
             if (card) {
+                saveState('dobópakli → kéz', card);
+                deck.discardPile.splice(cardIndex, 1);
                 if (!deck.hand) deck.hand = [];
                 deck.hand.push(card);
                 renderDeck(deck);
@@ -1264,14 +2779,16 @@
 
         function shuffleDiscardBackToDraw(position = 'random') {
             if (!currentModalCard || currentModalCard.source !== 'discard') return;
-            
+
             const { deckId, cardIndex } = currentModalCard;
             const deck = decks.find(d => d.id === deckId);
             if (!deck) return;
 
-            saveState();
-            const card = deck.discardPile.splice(cardIndex, 1)[0];
+            const card = deck.discardPile[cardIndex];
             if (card) {
+                const posLabel = position === 'top' ? 'tetejére' : position === 'bottom' ? 'aljára' : 'véletlenszerűen';
+                saveState(`dobópakli → húzópakli (${posLabel})`, card);
+                deck.discardPile.splice(cardIndex, 1);
                 if (position === 'top') {
                     deck.drawPile.unshift(card);
                 } else if (position === 'bottom') {
@@ -1288,7 +2805,35 @@
 
         const cardModalEl = document.getElementById('cardModal');
         cardModalEl.addEventListener('click', function(event) {
-            if (event.target === this) closeModal();
+            if (event.target === this) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeModal();
+            }
+        });
+
+        document.getElementById('settingsEnterConfirmModal').addEventListener('click', function(event) {
+            if (event.target === this) cancelSettingsOpen();
+        });
+
+        document.getElementById('settingsModal').addEventListener('click', function(event) {
+            if (event.target === this) closeSettingsModal();
+        });
+
+        document.getElementById('drawPileConfirmModal').addEventListener('click', function(event) {
+            if (event.target === this) cancelViewDrawPile();
+        });
+
+        document.getElementById('undoConfirmModal').addEventListener('click', function(event) {
+            if (event.target === this) cancelUndo();
+        });
+
+        document.getElementById('gameEndConfirmModal').addEventListener('click', function(event) {
+            if (event.target === this) cancelGameEnd();
+        });
+
+        document.getElementById('leaveConfirmModal').addEventListener('click', function(event) {
+            if (event.target === this) cancelLeave();
         });
 
         let swipeTouchStartX = 0;
@@ -1301,7 +2846,7 @@
             swipeTouchMoved = false;
         }, { passive: true });
 
-        cardModalEl.addEventListener('touchmove', function(event) {
+        cardModalEl.addEventListener('touchmove', function() {
             swipeTouchMoved = true;
         }, { passive: true });
 
@@ -1311,7 +2856,7 @@
             const absDx = Math.abs(dx);
             const absDy = Math.abs(dy);
 
-            if (currentModalCard && currentModalCard.source === 'hand' && swipeTouchMoved) {
+            if (modalNavList.length > 1 && swipeTouchMoved) {
                 if (absDx > 50 && absDx > absDy) {
                     if (dx < 0) {
                         navigateCard(1);
@@ -1322,15 +2867,20 @@
                 }
             }
 
-            if (!swipeTouchMoved && event.target === this) {
+            if (!swipeTouchMoved && (event.target === this || event.target.id === 'modalCardImage')) {
+                event.preventDefault();
+                event.stopPropagation();
                 closeModal();
             }
-        }, { passive: true });
+        }, { passive: false });
 
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
-                closeModal();
-            } else if (event.key === 'ArrowLeft') {
+                closeAllModals();
+                return;
+            }
+            if (cardModalEl.style.display !== 'block') return;
+            if (event.key === 'ArrowLeft') {
                 navigateCard(-1);
             } else if (event.key === 'ArrowRight') {
                 navigateCard(1);
@@ -1356,8 +2906,8 @@
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     cardBackImage = e.target.result;
-                    document.getElementById('card-back-status').textContent = '✅ Kártyahátlap feltöltve';
-                    document.getElementById('card-back-preview').innerHTML = `<img src="${cardBackImage}" alt="Kártyahátlap" onclick="showCardBackModal()">`;
+                    syncCardBackUI();
+                    renderHand();
                     persistState();
                 };
                 reader.readAsDataURL(file);
@@ -1373,8 +2923,8 @@
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     cardBackImage = e.target.result;
-                    document.getElementById('card-back-status').textContent = '✅ Kártyahátlap feltöltve';
-                    document.getElementById('card-back-preview').innerHTML = `<img src="${cardBackImage}" alt="Kártyahátlap" onclick="showCardBackModal()">`;
+                    syncCardBackUI();
+                    renderHand();
                     persistState();
                 };
                 reader.readAsDataURL(file);
@@ -1383,20 +2933,23 @@
 
         function showCardBackModal() {
             if (!cardBackImage) return;
-            
+
+            modalNavList = [];
+            modalNavIndex = -1;
             currentModalCard = { cardImg: cardBackImage, source: 'cardback' };
             document.getElementById('modalCardImage').src = cardBackImage;
-            
+
             const buttonsDiv = document.getElementById('modalButtons');
             buttonsDiv.innerHTML = `
-                <button class="modal-btn modal-btn-close" style="grid-column: span 2;" onclick="closeModal()">
+                <button class="modal-btn modal-btn-discard" onclick="deleteCardBack()">
+                    🗑️ Hátlap törlése
+                </button>
+                <button class="modal-btn modal-btn-close" onclick="safeCloseModal(event)">
                     ✕ Bezárás
                 </button>
             `;
-            
-            document.getElementById('modalNavLeft').classList.add('hidden');
-            document.getElementById('modalNavRight').classList.add('hidden');
-            
+
+            updateNavigationArrows();
             document.getElementById('cardModal').style.display = 'block';
         }
 
@@ -1432,7 +2985,11 @@
         function renderAbilityCards() {
             persistState();
             const displayDiv = document.getElementById('ability-cards-display');
-            
+            const badgeEl = document.getElementById('ability-count-badge');
+            if (badgeEl) {
+                badgeEl.textContent = `${abilityCards.length} kártya`;
+            }
+
             if (abilityCards.length === 0) {
                 displayDiv.innerHTML = '<div class="empty-message">Még nincs feltöltött képesség kártya</div>';
                 return;
@@ -1448,7 +3005,8 @@
                 `;
                 cardDiv.onclick = (e) => {
                     if (!e.target.classList.contains('ability-card-delete')) {
-                        showAbilityCardModal(card.image);
+                        if (isModalOnCooldown()) return;
+                        showAbilityCardModal(index, card.image);
                     }
                 };
                 displayDiv.appendChild(cardDiv);
@@ -1462,20 +3020,31 @@
             }
         }
 
-        function showAbilityCardModal(cardImg) {
-            currentModalCard = { cardImg, source: 'ability' };
-            document.getElementById('modalCardImage').src = cardImg;
-            
+        function renderAbilityModalButtons() {
             const buttonsDiv = document.getElementById('modalButtons');
             buttonsDiv.innerHTML = `
-                <button class="modal-btn modal-btn-close" style="grid-column: span 2;" onclick="closeModal()">
+                <button class="modal-btn modal-btn-close" style="grid-column: span 2;" onclick="safeCloseModal(event)">
                     ✕ Bezárás
                 </button>
             `;
-            
-            document.getElementById('modalNavLeft').classList.add('hidden');
-            document.getElementById('modalNavRight').classList.add('hidden');
-            
+        }
+
+        function showAbilityCardModal(cardIndex, cardImg) {
+            modalNavList = abilityCards.map((card, idx) => ({
+                cardIndex: idx,
+                cardImg: card.image,
+                source: 'ability'
+            }));
+            modalNavIndex = typeof cardIndex === 'number'
+                ? cardIndex
+                : modalNavList.findIndex(c => c.cardImg === cardImg);
+            if (modalNavIndex < 0) modalNavIndex = 0;
+
+            currentModalCard = { cardIndex: modalNavIndex, cardImg, source: 'ability' };
+            modalCardFlipped = false;
+            document.getElementById('modalCardImage').src = cardImg;
+            renderAbilityModalButtons();
+            updateNavigationArrows();
             document.getElementById('cardModal').style.display = 'block';
         }
 
@@ -1515,7 +3084,7 @@
             const deck = decks.find(d => d.id === deckId);
             if (!deck) return;
 
-            saveState();
+            saveState('húzópakli keverése');
             deck.drawPile = shuffle(deck.drawPile);
             renderDeck(deck);
         }
@@ -1542,6 +3111,31 @@
             showRevealedCardModal(deckId, bottomCard, 'bottom');
         }
 
+        function requestViewDrawPile(deckId) {
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck || deck.drawPile.length === 0) {
+                alert('Nincs kártya a húzópakliban!');
+                return;
+            }
+
+            pendingDrawPileDeckId = deckId;
+            document.getElementById('drawPileConfirmText').textContent =
+                `Biztosan meg szeretnéd tekinteni a teljes húzópaklit (${deck.drawPile.length} lap)?`;
+            document.getElementById('drawPileConfirmModal').style.display = 'block';
+        }
+
+        function cancelViewDrawPile() {
+            pendingDrawPileDeckId = null;
+            document.getElementById('drawPileConfirmModal').style.display = 'none';
+        }
+
+        function confirmViewDrawPile() {
+            const deckId = pendingDrawPileDeckId;
+            cancelViewDrawPile();
+            if (deckId == null) return;
+            viewDrawPile(deckId);
+        }
+
         function viewDrawPile(deckId) {
             const deck = decks.find(d => d.id === deckId);
             if (!deck || deck.drawPile.length === 0) {
@@ -1549,40 +3143,15 @@
                 return;
             }
 
-            renderDrawPileModal(deck);
-            document.getElementById('drawPileModal').style.display = 'block';
+            deck.drawPileRevealed = true;
+            renderDrawPileZone(deck);
+            const section = document.getElementById(`draw-pile-section-${deck.id}`);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }
 
-        function renderDrawPileModal(deck) {
-            const count = deck.drawPile.length;
-            document.getElementById('drawPileModalCount').textContent = `${count} kártya — kattints egyre a kezeléshez`;
-
-            const container = document.getElementById('drawPileModalCards');
-            container.innerHTML = '';
-
-            deck.drawPile.forEach((cardImg, index) => {
-                const cardDiv = document.createElement('div');
-                cardDiv.className = 'draw-pile-viewer-card';
-                cardDiv.innerHTML = `
-                    <img src="${cardImg}" alt="Kártya">
-                    <div class="draw-pile-card-index">${index + 1}. lap</div>
-                `;
-                cardDiv.onclick = () => {
-                    closeDrawPileModal();
-                    showDrawPileCardModal(deck.id, index, cardImg);
-                };
-                container.appendChild(cardDiv);
-            });
-        }
-
-        function closeDrawPileModal() {
-            document.getElementById('drawPileModal').style.display = 'none';
-        }
-
-        function showDrawPileCardModal(deckId, cardIndex, cardImg) {
-            currentModalCard = { deckId, cardIndex, cardImg, source: 'drawpile' };
-            document.getElementById('modalCardImage').src = cardImg;
-
+        function renderDrawPileModalButtons() {
             const buttonsDiv = document.getElementById('modalButtons');
             buttonsDiv.innerHTML = `
                 <button class="modal-btn" style="background: #10b981; color: white;" onclick="drawPileCardToHand()">
@@ -1600,13 +3169,24 @@
                 <button class="modal-btn" style="background: #8b5cf6; color: white;" onclick="drawPileCardToPosition('random')">
                     🔀 Véletlenszerűen Vissza
                 </button>
-                <button class="modal-btn modal-btn-close" onclick="backToDrawPileViewer()">
-                    ↩️ Vissza a Listához
+                <button class="modal-btn modal-btn-close" onclick="safeCloseModal(event)">
+                    ✕ Bezárás
                 </button>
             `;
+        }
 
-            document.getElementById('modalNavLeft').classList.add('hidden');
-            document.getElementById('modalNavRight').classList.add('hidden');
+        function showDrawPileCardModal(deckId, cardIndex, cardImg) {
+            const deck = decks.find(d => d.id === deckId);
+            modalNavList = deck
+                ? deck.drawPile.map((img, idx) => ({ deckId: deck.id, cardIndex: idx, cardImg: img, source: 'drawpile' }))
+                : [];
+            modalNavIndex = cardIndex;
+
+            currentModalCard = { deckId, cardIndex, cardImg, source: 'drawpile' };
+            modalCardFlipped = false;
+            document.getElementById('modalCardImage').src = cardImg;
+            renderDrawPileModalButtons();
+            updateNavigationArrows();
             document.getElementById('cardModal').style.display = 'block';
         }
 
@@ -1617,12 +3197,15 @@
             const deck = decks.find(d => d.id === deckId);
             if (!deck) return;
 
-            saveState();
-            const card = deck.drawPile.splice(cardIndex, 1)[0];
-            if (!deck.hand) deck.hand = [];
-            deck.hand.push(card);
-            renderDeck(deck);
-            renderHand();
+            const card = deck.drawPile[cardIndex];
+            if (card) {
+                saveState('húzópakli → kéz', card);
+                deck.drawPile.splice(cardIndex, 1);
+                if (!deck.hand) deck.hand = [];
+                deck.hand.push(card);
+                renderDeck(deck);
+                renderHand();
+            }
             closeModal();
         }
 
@@ -1633,10 +3216,13 @@
             const deck = decks.find(d => d.id === deckId);
             if (!deck) return;
 
-            saveState();
-            const card = deck.drawPile.splice(cardIndex, 1)[0];
-            deck.discardPile.push(card);
-            renderDeck(deck);
+            const card = deck.drawPile[cardIndex];
+            if (card) {
+                saveState('húzópakli → dobópakli', card);
+                deck.drawPile.splice(cardIndex, 1);
+                deck.discardPile.push(card);
+                renderDeck(deck);
+            }
             closeModal();
         }
 
@@ -1647,63 +3233,88 @@
             const deck = decks.find(d => d.id === deckId);
             if (!deck) return;
 
-            saveState();
-            const card = deck.drawPile.splice(cardIndex, 1)[0];
+            const card = deck.drawPile[cardIndex];
+            if (card) {
+                const posLabel = position === 'top' ? 'tetejére' : position === 'bottom' ? 'aljára' : 'véletlenszerűen';
+                saveState(`húzópakli → húzópakli (${posLabel})`, card);
+                deck.drawPile.splice(cardIndex, 1);
 
-            if (position === 'top') {
-                deck.drawPile.unshift(card);
-            } else if (position === 'bottom') {
-                deck.drawPile.push(card);
-            } else {
-                const randomPos = Math.floor(Math.random() * (deck.drawPile.length + 1));
-                deck.drawPile.splice(randomPos, 0, card);
+                if (position === 'top') {
+                    deck.drawPile.unshift(card);
+                } else if (position === 'bottom') {
+                    deck.drawPile.push(card);
+                } else {
+                    const randomPos = Math.floor(Math.random() * (deck.drawPile.length + 1));
+                    deck.drawPile.splice(randomPos, 0, card);
+                }
+
+                renderDeck(deck);
             }
-
-            renderDeck(deck);
             closeModal();
-        }
-
-        function backToDrawPileViewer() {
-            const { deckId } = currentModalCard;
-            closeModal();
-            viewDrawPile(deckId);
         }
 
         function showRevealedCardModal(deckId, cardImg, position) {
+            modalNavList = [];
+            modalNavIndex = -1;
             currentModalCard = { deckId, cardImg, source: 'revealed', position: position };
             document.getElementById('modalCardImage').src = cardImg;
-            
+
             const buttonsDiv = document.getElementById('modalButtons');
             buttonsDiv.innerHTML = `
                 <button class="modal-btn modal-btn-discard" onclick="moveRevealedToDiscard()">
                     🗂️ Dobópakli Tetejére
                 </button>
-                <button class="modal-btn" style="background: #06b6d4; color: white;" onclick="returnRevealedToDrawPile()">
+                <button class="modal-btn" style="background: #8b5cf6; color: white;" onclick="shuffleRevealedIntoDrawPile()">
+                    🔀 Véletlenszerűen Vissza
+                </button>
+                <button class="modal-btn" style="background: #06b6d4; color: white; grid-column: span 2;" onclick="returnRevealedToDrawPile()">
                     ↩️ Vissza a Húzópakliba
                 </button>
             `;
-            
-            document.getElementById('modalNavLeft').classList.add('hidden');
-            document.getElementById('modalNavRight').classList.add('hidden');
-            
+
+            updateNavigationArrows();
             document.getElementById('cardModal').style.display = 'block';
         }
 
         function moveRevealedToDiscard() {
             if (!currentModalCard || currentModalCard.source !== 'revealed') return;
-            
+
             const { deckId, position } = currentModalCard;
             const deck = decks.find(d => d.id === deckId);
             if (!deck || deck.drawPile.length === 0) return;
 
-            saveState();
-            let card;
+            const card = position === 'top'
+                ? deck.drawPile[0]
+                : deck.drawPile[deck.drawPile.length - 1];
+            saveState('húzópakli → dobópakli', card);
             if (position === 'top') {
-                card = deck.drawPile.shift();
+                deck.drawPile.shift();
             } else {
-                card = deck.drawPile.pop();
+                deck.drawPile.pop();
             }
             deck.discardPile.push(card);
+            renderDeck(deck);
+            closeModal();
+        }
+
+        function shuffleRevealedIntoDrawPile() {
+            if (!currentModalCard || currentModalCard.source !== 'revealed') return;
+
+            const { deckId, position } = currentModalCard;
+            const deck = decks.find(d => d.id === deckId);
+            if (!deck || deck.drawPile.length === 0) return;
+
+            const card = position === 'top'
+                ? deck.drawPile[0]
+                : deck.drawPile[deck.drawPile.length - 1];
+            saveState('húzópakli → húzópakli (véletlenszerűen)', card);
+            if (position === 'top') {
+                deck.drawPile.shift();
+            } else {
+                deck.drawPile.pop();
+            }
+            const randomPos = Math.floor(Math.random() * (deck.drawPile.length + 1));
+            deck.drawPile.splice(randomPos, 0, card);
             renderDeck(deck);
             closeModal();
         }
@@ -1728,11 +3339,12 @@
                 return;
             }
 
-            saveState();
-            const card = deck.drawPile.shift();
+            const card = deck.drawPile[0];
+            saveState('húzópakli → kéz', card);
+            deck.drawPile.shift();
             if (!deck.hand) deck.hand = [];
             deck.hand.push(card);
-            
+
             renderDeck(deck);
             renderHand();
         }
@@ -1742,13 +3354,7 @@
             const deck = createDeck();
             decks.push(deck);
         }
-        renderDecks();
-        renderHand();
-        renderAbilityCards();
-        if (cardBackImage) {
-            document.getElementById('card-back-status').textContent = '✅ Kártyahátlap feltöltve';
-            document.getElementById('card-back-preview').innerHTML = `<img src="${cardBackImage}" alt="Kártyahátlap" onclick="showCardBackModal()">`;
-        }
+        renderAll();
     </script>
 </body>
 </html>
