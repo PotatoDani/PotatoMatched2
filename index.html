@@ -342,6 +342,10 @@
             background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
         }
 
+        .upload-deck-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
         .draw-pile-section {
             background: linear-gradient(135deg, #059669 0%, #047857 100%);
             margin-top: 0;
@@ -1112,6 +1116,8 @@
                 <div id="card-back-preview" class="card-back-preview"></div>
             </div>
         </div>
+
+        <div id="draw-pile-uploads-container"></div>
 
         <div id="draw-piles-container"></div>
 
@@ -2003,6 +2009,7 @@
 
         function renderAll() {
             applyCardScaleUI(true);
+            renderDrawPileUploadsContainer();
             renderDrawPilesContainer();
             renderDecks();
             renderHand();
@@ -2012,6 +2019,41 @@
             renderAbilityCards();
             syncCardBackUI();
             syncHandFlipButtonUI();
+        }
+
+        function renderDrawPileUploadsContainer() {
+            const container = document.getElementById('draw-pile-uploads-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            decks.forEach(deck => {
+                const section = document.createElement('div');
+                section.className = 'zone-section upload-deck-section accordion-section';
+                section.id = `upload-deck-section-${deck.id}`;
+                const labelText = decks.length > 1
+                    ? `📤 Húzópakli Kártyák Feltöltése (${deck.name})`
+                    : '📤 Húzópakli Kártyák Feltöltése';
+                section.innerHTML = `
+                    <div class="section-title accordion-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleAccordion('upload-deck-section-${deck.id}', this)" onkeydown="handleAccordionKeydown(event, 'upload-deck-section-${deck.id}', this)">
+                        <span>${labelText}</span>
+                        <div class="accordion-meta">
+                            <span class="zone-badge" id="upload-deck-badge-${deck.id}">${deck.drawPile.length} kártya</span>
+                            <span class="accordion-chevron" aria-hidden="true">▾</span>
+                        </div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="upload-area" style="margin-bottom: 0;" onclick="document.getElementById('file-input-${deck.id}').click()"
+                             ondragover="handleDragOver(event)"
+                             ondragleave="handleDragLeave(event)"
+                             ondrop="handleDrop(event, ${deck.id})">
+                            📤 Kattints vagy húzd ide a kártyaképeket
+                            <input type="file" id="file-input-${deck.id}" multiple accept="image/*"
+                                   onchange="handleFileSelect(event, ${deck.id})">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(section);
+            });
         }
 
         function renderDrawPilesContainer() {
@@ -2053,15 +2095,6 @@
                 const deckDiv = document.createElement('div');
                 deckDiv.className = 'deck-container';
                 deckDiv.innerHTML = `
-                    <div class="upload-area" onclick="document.getElementById('file-input-${deck.id}').click()"
-                         ondragover="handleDragOver(event)"
-                         ondragleave="handleDragLeave(event)"
-                         ondrop="handleDrop(event, ${deck.id})">
-                        📤 Kattints vagy húzd ide a kártyaképeket
-                        <input type="file" id="file-input-${deck.id}" multiple accept="image/*"
-                               onchange="handleFileSelect(event, ${deck.id})">
-                    </div>
-
                     <div class="controls">
                         <button class="btn btn-primary" onclick="shuffleDrawPile(${deck.id})">🔀 Húzópakli Keverése</button>
                         <button class="btn" style="background: #06b6d4; color: white;" onclick="revealTopCard(${deck.id})">👁️ Felső Kártya Felfedése</button>
@@ -2365,7 +2398,7 @@
         let modalCardFlipped = false;
 
         function getCardBackSvg() {
-            return 'data:image/svg+xml,<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="300" height="420"><rect width="300" height="420" fill="black"/></svg>';
+            return 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420"><rect width="300" height="420" fill="black"/></svg>';
         }
 
         function updateModalImageSrc() {
@@ -3017,8 +3050,10 @@
         function updateStats(deck) {
             const drawCount = document.getElementById(`draw-count-${deck.id}`);
             const discardCount = document.getElementById(`discard-count-${deck.id}`);
+            const uploadBadge = document.getElementById(`upload-deck-badge-${deck.id}`);
             if (drawCount) drawCount.textContent = deck.drawPile.length;
             if (discardCount) discardCount.textContent = deck.discardPile.length;
+            if (uploadBadge) uploadBadge.textContent = `${deck.drawPile.length} kártya`;
         }
 
         function handleFileSelect(event, deckId) {
