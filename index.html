@@ -196,13 +196,13 @@
         .btn-draw-hero {
             flex: 1 1 100%;
             width: 100%;
-            min-height: 64px;
-            padding: 18px 28px;
-            font-size: 1.35em;
-            letter-spacing: 0.4px;
-            border-radius: 10px;
-            margin: 4px 0;
-            box-shadow: 0 5px 16px rgba(16, 185, 129, 0.35);
+            min-height: 88px;
+            padding: 26px 32px;
+            font-size: 1.55em;
+            letter-spacing: 0.5px;
+            border-radius: 12px;
+            margin: 6px 0;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
         }
 
         .btn-export {
@@ -986,9 +986,9 @@
             }
             .controls .btn-draw-hero {
                 grid-column: 1 / -1;
-                min-height: 68px;
-                padding: 18px 14px;
-                font-size: 1.25em;
+                min-height: 96px;
+                padding: 28px 16px;
+                font-size: 1.45em;
             }
 
             .modal-content {
@@ -1038,8 +1038,8 @@
                 padding: 9px 4px;
             }
             .controls .btn-draw-hero {
-                font-size: 1.1em;
-                padding: 16px 8px;
+                font-size: 1.25em;
+                padding: 24px 10px;
             }
         }
     </style>
@@ -1269,6 +1269,22 @@
         </div>
     </div>
 
+    <!-- Top/bottom card reveal confirmation modal -->
+    <div id="revealConfirmModal" class="modal">
+        <div class="leave-confirm-box">
+            <h2 id="revealConfirmTitle" style="color: #333; margin-bottom: 12px;">👁️ Kártya Felfedése</h2>
+            <p id="revealConfirmText" style="color: #666; margin-bottom: 22px;">Biztosan felfeded a kártyát?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn" style="background: #06b6d4; color: white;" onclick="confirmRevealCard()">
+                    Igen, felfedem
+                </button>
+                <button class="modal-btn modal-btn-close" onclick="cancelRevealCard()">
+                    Mégse
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Draw pile view confirmation modal -->
     <div id="drawPileConfirmModal" class="modal">
         <div class="leave-confirm-box">
@@ -1357,6 +1373,7 @@
         let previewScalePercent = 100;
         let modalScalePercent = 100;
         let pendingDrawPileDeckId = null;
+        let pendingRevealRequest = null;
 
         // Mobil ghost-click (átkattintás) elleni védelem
         let modalCooldownUntil = 0;
@@ -2296,7 +2313,7 @@
         let modalCardFlipped = false;
 
         function getCardBackSvg() {
-            return 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420"><rect width="300" height="420" fill="black"/></svg>';
+            return 'data:image/svg+xml,<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="300" height="420"><rect width="300" height="420" fill="black"/></svg>';
         }
 
         function updateModalImageSrc() {
@@ -2713,6 +2730,7 @@
 
         function closeAllModals() {
             closeModal();
+            cancelRevealCard();
             cancelViewDrawPile();
             cancelSettingsOpen();
             closeSettingsModal();
@@ -2834,6 +2852,10 @@
 
         document.getElementById('settingsModal').addEventListener('click', function(event) {
             if (event.target === this) closeSettingsModal();
+        });
+
+        document.getElementById('revealConfirmModal').addEventListener('click', function(event) {
+            if (event.target === this) cancelRevealCard();
         });
 
         document.getElementById('drawPileConfirmModal').addEventListener('click', function(event) {
@@ -3105,26 +3127,52 @@
             renderDeck(deck);
         }
 
-        function revealTopCard(deckId) {
+        function requestRevealCard(deckId, position) {
             const deck = decks.find(d => d.id === deckId);
             if (!deck || deck.drawPile.length === 0) {
                 alert('Nincs kártya a húzópakliban!');
                 return;
             }
 
-            const topCard = deck.drawPile[0];
-            showRevealedCardModal(deckId, topCard, 'top');
+            pendingRevealRequest = { deckId, position };
+            const isTop = position === 'top';
+            document.getElementById('revealConfirmTitle').textContent =
+                isTop ? '👁️ Felső Kártya Felfedése' : '👁️ Alsó Kártya Felfedése';
+            document.getElementById('revealConfirmText').textContent =
+                isTop
+                    ? 'Biztosan felfeded a húzópakli legfelső kártyáját?'
+                    : 'Biztosan felfeded a húzópakli legalsó kártyáját?';
+            document.getElementById('revealConfirmModal').style.display = 'block';
+        }
+
+        function cancelRevealCard() {
+            pendingRevealRequest = null;
+            document.getElementById('revealConfirmModal').style.display = 'none';
+        }
+
+        function confirmRevealCard() {
+            const req = pendingRevealRequest;
+            cancelRevealCard();
+            if (!req) return;
+
+            const deck = decks.find(d => d.id === req.deckId);
+            if (!deck || deck.drawPile.length === 0) {
+                alert('Nincs kártya a húzópakliban!');
+                return;
+            }
+
+            const card = req.position === 'top'
+                ? deck.drawPile[0]
+                : deck.drawPile[deck.drawPile.length - 1];
+            showRevealedCardModal(deck.id, card, req.position);
+        }
+
+        function revealTopCard(deckId) {
+            requestRevealCard(deckId, 'top');
         }
 
         function revealBottomCard(deckId) {
-            const deck = decks.find(d => d.id === deckId);
-            if (!deck || deck.drawPile.length === 0) {
-                alert('Nincs kártya a húzópakliban!');
-                return;
-            }
-
-            const bottomCard = deck.drawPile[deck.drawPile.length - 1];
-            showRevealedCardModal(deckId, bottomCard, 'bottom');
+            requestRevealCard(deckId, 'bottom');
         }
 
         function requestViewDrawPile(deckId) {
@@ -3374,4 +3422,3 @@
     </script>
 </body>
 </html>
-```[cite: 1]
